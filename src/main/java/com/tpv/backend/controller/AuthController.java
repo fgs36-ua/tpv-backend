@@ -1,0 +1,34 @@
+package com.tpv.backend.controller;
+
+import com.tpv.backend.dto.AuthResponse;
+import com.tpv.backend.dto.LoginRequest;
+import com.tpv.backend.entity.Merchant;
+import com.tpv.backend.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth")
+@Tag(name = "Autenticación", description = "Registro y Login para obtener Tokens")
+public class AuthController {
+
+    @Autowired
+    private AuthService authService;
+
+    @PostMapping("/register")
+    @Operation(summary = "Registro de Comercio", description = "Crea cuenta y genera API Keys.")
+    public ResponseEntity<Merchant> register(@RequestBody Merchant merchant) {
+        Merchant created = authService.registerMerchant(merchant);
+        return ResponseEntity.ok(created);
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "Login", description = "Devuelve el Token JWT necesario para usar la API.")
+    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
+        AuthResponse response = authService.login(request);
+        return ResponseEntity.ok(response);
+    }
+}
