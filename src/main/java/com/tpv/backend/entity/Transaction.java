@@ -1,0 +1,48 @@
+package com.tpv.backend.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Data
+@Entity
+@Table(name = "transactions")
+public class Transaction {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // Relación: Una transacción pertenece a un Comercio
+    @ManyToOne
+    @JoinColumn(name = "merchant_id", nullable = false)
+    private Merchant merchant;
+
+    @Column(nullable = false)
+    private BigDecimal amount;
+
+    @Column(length = 3)
+    private String currency = "EUR";
+
+    @Column(name = "card_last_four", nullable = false, length = 4)
+    private String cardLastFour;
+
+    @Enumerated(EnumType.STRING)
+    private TransactionStatus status = TransactionStatus.PENDING;
+
+    @Column(name = "failure_reason")
+    private String failureReason;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
+
+    public enum TransactionStatus {
+        PENDING, COMPLETED, FAILED, REFUNDED
+    }
+}

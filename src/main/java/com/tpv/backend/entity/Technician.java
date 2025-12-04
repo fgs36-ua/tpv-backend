@@ -1,0 +1,34 @@
+package com.tpv.backend.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Data
+@Entity
+@Table(name = "technicians")
+public class Technician {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
+
+    @Column(unique = true, nullable = false)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    private TechnicianRole role = TechnicianRole.SUPPORT;
+
+    // Para el Round Robin: si está false, no le asignamos tickets
+    @Column(name = "is_available")
+    private boolean isAvailable = true;
+
+    public enum TechnicianRole {
+        ADMIN, SUPPORT
+    }
+}
