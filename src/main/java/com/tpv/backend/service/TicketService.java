@@ -8,6 +8,7 @@ import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.TechnicianRepository;
 import com.tpv.backend.repository.TicketRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;      // <--- FALTABA ESTO
@@ -25,19 +26,13 @@ public class TicketService {
 
     // --- CREAR TICKET (Con seguridad) ---
     public Ticket createTicket(TicketRequest request) {
-<<<<<<< HEAD
-        // 1. Validar que el comercio existe
-        Merchant merchant = merchantRepository.findById(request.getMerchantId())
-                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
-
-        // 2. Crear el objeto Ticket
-=======
+        // 1. SEGURIDAD: Identificamos al comercio por su Token, NO por el JSON
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Merchant merchant = merchantRepository.findByContactEmail(emailLogueado)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado o token inválido"));
 
->>>>>>> 14a37e6 (transaccion por id y tickets)
+        // 2. Crear el objeto Ticket (Asociado al comercio real del token)
         Ticket ticket = new Ticket();
         ticket.setMerchant(merchant);
         ticket.setSubject(request.getSubject());
@@ -46,20 +41,12 @@ public class TicketService {
 
 <<<<<<< HEAD
         // 3. ASIGNACIÓN AUTOMÁTICA (Round Robin)
-        // Buscamos solo a los técnicos que están "Available" (No vacaciones)
-=======
-        // Round Robin
->>>>>>> 14a37e6 (transaccion por id y tickets)
         List<Technician> availableTechs = technicianRepository.findByIsAvailableTrue();
         if (!availableTechs.isEmpty()) {
-            // Truco matemático para rotar: (TotalTickets % NumTécnicos) = Índice del técnico
             long totalTickets = ticketRepository.count();
             int index = (int) (totalTickets % availableTechs.size());
-
-            Technician selectedTech = availableTechs.get(index);
-            ticket.setTechnician(selectedTech);
+            ticket.setTechnician(availableTechs.get(index));
         }
-        // Si no hay técnicos, el campo se queda en null (Sin asignar)
 
         return ticketRepository.save(ticket);
     }
