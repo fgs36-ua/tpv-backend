@@ -18,20 +18,20 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // Desactivamos protección de cookies (no usamos)
-                .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // No guardar sesión en memoria (usamos Token)
-
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // 1. RUTAS PÚBLICAS (Entra cualquiera)
+                        // 1. PÚBLICO
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html", "/api-docs/**").permitAll()
-                        .requestMatchers("/api/auth/**").permitAll() // Login y Registro
-                        .requestMatchers("/api/v1/payments/pay").permitAll() // La pasarela de pago debe ser pública para el comprador
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/v1/payments/pay").permitAll()
 
-                        // 2. RUTAS PRIVADAS (Requieren Token)
+                        // 2. ZONA ADMIN (¡NUEVO!) - Solo entra si el Token dice "ROLE_ADMIN"
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                        // 3. RESTO (Comercios y Técnicos)
                         .anyRequest().authenticated()
                 )
-
-                // Añadimos nuestro filtro JWT antes del filtro de usuario/contraseña estándar
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
