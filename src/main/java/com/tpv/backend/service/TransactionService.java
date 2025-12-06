@@ -17,4 +17,19 @@ public class TransactionService {
     public List<Transaction> getTransactionsByMerchant(Integer merchantId) {
         return transactionRepository.findByMerchantId(merchantId);
     }
+
+    // Nuevo: Ver detalle de una transacción (con seguridad)
+    public Transaction getTransactionById(Long id) {
+        String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        Transaction transaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Transacción no encontrada"));
+
+        // SEGURIDAD (IDOR): Solo el dueño puede verla
+        if (!transaction.getMerchant().getContactEmail().equals(emailLogueado)) {
+            throw new RuntimeException("ACCESO DENEGADO: No puedes ver esta transacción.");
+        }
+
+        return transaction;
+    }
 }

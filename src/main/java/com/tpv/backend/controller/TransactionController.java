@@ -24,4 +24,10 @@ public class TransactionController {
         List<Transaction> transactions = transactionService.getTransactionsByMerchant(merchantId);
         return ResponseEntity.ok(transactions);
     }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Ver detalle", description = "Obtiene los datos completos de una transacción específica.")
+    public ResponseEntity<Transaction> getTransaction(@PathVariable Long id) {
+        return ResponseEntity.ok(transactionService.getTransactionById(id));
+    }
 }
