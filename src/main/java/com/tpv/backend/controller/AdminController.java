@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.HashMap;
 import java.util.List;
@@ -33,8 +34,6 @@ public class AdminController {
     private TicketRepository ticketRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
-    @Autowired
-    private EmailService emailService;
 
     // ==========================
     // 1. GESTIÓN DE COMERCIOS
@@ -84,7 +83,7 @@ public class AdminController {
         if (tech.getRole() == null) {
             tech.setRole(Technician.TechnicianRole.SUPPORT);
         }
-        // En un proyecto real, aquí cifraríamos la contraseña
+        tech.setPasswordHash(passwordEncoder.encode(tech.getPasswordHash()));
         return ResponseEntity.ok(technicianRepository.save(tech));
     }
 
