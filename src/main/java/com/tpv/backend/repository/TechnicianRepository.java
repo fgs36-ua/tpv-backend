@@ -9,4 +9,6 @@ public interface TechnicianRepository extends JpaRepository<Technician, Integer>
     Optional<Technician> findByEmail(String email);
 
     List<Technician> findByRoleAndIsAvailableTrue(Technician.TechnicianRole role);
+
+    List<Technician> findByRole(Technician.TechnicianRole role);
 }
