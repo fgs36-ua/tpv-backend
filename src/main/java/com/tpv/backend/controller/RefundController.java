@@ -5,6 +5,7 @@ import com.tpv.backend.entity.Refund;
 import com.tpv.backend.service.RefundService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class RefundController {
 
     @PostMapping
     @Operation(summary = "Emitir un reembolso", description = "Crea una devolución asociada a una transacción previa.")
-    public ResponseEntity<Refund> createRefund(@RequestBody RefundRequest request) {
+    public ResponseEntity<Refund> createRefund(@Valid @RequestBody RefundRequest request) {
         Refund refund = refundService.processRefund(request);
         return ResponseEntity.ok(refund);
     }

@@ -5,6 +5,7 @@ import com.tpv.backend.entity.TicketMessage;
 import com.tpv.backend.service.ChatService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,7 @@ public class ChatController {
 
     @PostMapping("/send")
     @Operation(summary = "Enviar mensaje", description = "Añade un mensaje a un ticket existente.")
-    public ResponseEntity<TicketMessage> sendMessage(@RequestBody MessageRequest request) {
+    public ResponseEntity<TicketMessage> sendMessage(@Valid @RequestBody MessageRequest request) {
         TicketMessage message = chatService.sendMessage(request);
         return ResponseEntity.ok(message);
     }

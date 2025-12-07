@@ -5,6 +5,7 @@ import com.tpv.backend.entity.Ticket;
 import com.tpv.backend.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,7 @@ public class TicketController {
 
     @PostMapping
     @Operation(summary = "Crear un nuevo ticket", description = "El sistema asignará automáticamente un técnico disponible.")
-    public ResponseEntity<Ticket> createTicket(@RequestBody TicketRequest request) {
+    public ResponseEntity<Ticket> createTicket(@Valid @RequestBody TicketRequest request) {
         Ticket ticket = ticketService.createTicket(request);
         return ResponseEntity.ok(ticket);
     }
