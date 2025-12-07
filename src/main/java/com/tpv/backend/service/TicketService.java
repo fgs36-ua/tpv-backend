@@ -39,9 +39,9 @@ public class TicketService {
         ticket.setDescription(request.getDescription());
         ticket.setStatus(Ticket.TicketStatus.OPEN);
 
-<<<<<<< HEAD
-        // 3. ASIGNACIÓN AUTOMÁTICA (Round Robin)
-        List<Technician> availableTechs = technicianRepository.findByIsAvailableTrue();
+        // Round Robin
+        List<Technician> availableTechs = technicianRepository.findByRoleAndIsAvailableTrue(Technician.TechnicianRole.SUPPORT);
+
         if (!availableTechs.isEmpty()) {
             long totalTickets = ticketRepository.count();
             int index = (int) (totalTickets % availableTechs.size());
