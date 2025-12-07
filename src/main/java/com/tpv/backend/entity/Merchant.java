@@ -3,6 +3,7 @@ package com.tpv.backend.entity;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Data
 @Entity
@@ -19,6 +20,7 @@ public class Merchant {
     @Column(name = "contact_email", unique = true, nullable = false)
     private String contactEmail;
 
+    @JsonIgnore
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
