@@ -8,6 +8,7 @@ import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,14 +25,14 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Registro de Comercio", description = "Crea cuenta y genera API Keys.")
-    public ResponseEntity<Merchant> register(@RequestBody Merchant merchant) {
+    public ResponseEntity<Merchant> register(@Valid @RequestBody Merchant merchant) {
         Merchant created = authService.registerMerchant(merchant);
         return ResponseEntity.ok(created);
     }
 
     @PostMapping("/login")
     @Operation(summary = "Login", description = "Devuelve el Token JWT necesario para usar la API.")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);
     }

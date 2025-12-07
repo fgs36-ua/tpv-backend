@@ -9,6 +9,7 @@ import com.tpv.backend.repository.TransactionRepository;
 import com.tpv.backend.service.EmailService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -133,27 +134,5 @@ public class AdminController {
         // No tocamos password ni API Keys aquí por seguridad
 
         return ResponseEntity.ok(merchantRepository.save(merchant));
-    }
-
-    // --- EDITAR TÉCNICO ---
-    @PutMapping("/technicians/{id}")
-    public ResponseEntity<Technician> updateTechnician(@PathVariable Integer id, @RequestBody Technician techDetails) {
-        Technician tech = technicianRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
-
-        tech.setFullName(techDetails.getFullName());
-        tech.setEmail(techDetails.getEmail());
-        tech.setAvailable(techDetails.isAvailable()); // Gestionar vacaciones
-
-        if (techDetails.getRole() != null) {
-            tech.setRole(techDetails.getRole());
-        }
-
-        // Si manda contraseña nueva, la encriptamos
-        if (techDetails.getPasswordHash() != null && !techDetails.getPasswordHash().isBlank()) {
-            tech.setPasswordHash(passwordEncoder.encode(techDetails.getPasswordHash()));
-        }
-
-        return ResponseEntity.ok(technicianRepository.save(tech));
     }
 }
