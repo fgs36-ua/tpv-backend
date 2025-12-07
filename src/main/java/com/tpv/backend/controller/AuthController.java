@@ -24,10 +24,10 @@ public class AuthController {
     private AuthService authService;
 
     @PostMapping("/register")
-    @Operation(summary = "Registro de Comercio", description = "Crea cuenta y genera API Keys.")
-    public ResponseEntity<Merchant> register(@Valid @RequestBody Merchant merchant) {
-        Merchant created = authService.registerMerchant(merchant);
-        return ResponseEntity.ok(created);
+    @Operation(summary = "Registro de Comercio", description = "Crea la solicitud de cuenta. Requiere validación del Admin.")
+    public ResponseEntity<Map<String, String>> register(@Valid @RequestBody Merchant merchant) {
+        authService.registerMerchant(merchant);
+        return ResponseEntity.ok(Map.of("message", "Registro completado. Recibirás un email cuando el administrador valide tu cuenta."));
     }
 
     @PostMapping("/login")

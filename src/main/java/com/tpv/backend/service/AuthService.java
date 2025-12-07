@@ -65,6 +65,9 @@ public class AuthService {
         // 2. ¿Es Comercio?
         Optional<Merchant> merch = merchantRepository.findByContactEmail(request.getEmail());
         if (merch.isPresent()) {
+            if (merch.get().getStatus() != Merchant.MerchantStatus.ACTIVE) {
+                throw new RuntimeException("Tu cuenta está pendiente de activación o bloqueada. Revisa tu email.");
+            }
             if (passwordEncoder.matches(request.getPassword(), merch.get().getPasswordHash())) {
                 return generateToken(merch.get().getId(), merch.get().getContactEmail(), "MERCHANT");
             }
