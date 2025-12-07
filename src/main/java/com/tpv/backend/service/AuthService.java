@@ -53,15 +53,18 @@ public class AuthService {
 
     // --- LOGIN UNIFICADO ---
     public AuthResponse login(LoginRequest request) {
+
+        // 1. ¿Es Técnico?
         Optional<Technician> tech = technicianRepository.findByEmail(request.getEmail());
-        if (tech.isPresent() && tech.get().getPasswordHash().equals(request.getPassword())) {
+        if (tech.isPresent()) {
             if (passwordEncoder.matches(request.getPassword(), tech.get().getPasswordHash())) {
                 return generateToken(tech.get().getId(), tech.get().getEmail(), tech.get().getRole().toString());
             }
         }
 
+        // 2. ¿Es Comercio?
         Optional<Merchant> merch = merchantRepository.findByContactEmail(request.getEmail());
-        if (merch.isPresent() && merch.get().getPasswordHash().equals(request.getPassword())) {
+        if (merch.isPresent()) {
             if (passwordEncoder.matches(request.getPassword(), merch.get().getPasswordHash())) {
                 return generateToken(merch.get().getId(), merch.get().getContactEmail(), "MERCHANT");
             }
