@@ -8,6 +8,5 @@ import java.util.Optional;
 public interface TechnicianRepository extends JpaRepository<Technician, Integer> {
     Optional<Technician> findByEmail(String email);
 
-    // Buscar técnicos disponibles para el Round Robin
-    List<Technician> findByIsAvailableTrue();
+    List<Technician> findByRoleAndIsAvailableTrue(Technician.TechnicianRole role);
 }
