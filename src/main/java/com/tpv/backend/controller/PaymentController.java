@@ -5,6 +5,7 @@ import com.tpv.backend.dto.PaymentResponse;
 import com.tpv.backend.service.PaymentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class PaymentController {
 
     @PostMapping("/pay")
     @Operation(summary = "Realizar un pago", description = "Recibe tarjeta y monto. Tiene un 40% de probabilidad de fallo simulado.")
-    public ResponseEntity<PaymentResponse> pay(@RequestBody PaymentRequest request) {
+    public ResponseEntity<PaymentResponse> pay(@Valid @RequestBody PaymentRequest request) {
         PaymentResponse response = paymentService.processPayment(request);
         return ResponseEntity.ok(response);
     }
