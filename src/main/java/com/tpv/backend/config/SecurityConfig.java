@@ -24,8 +24,8 @@ public class SecurityConfig {
                         // 1. PÚBLICO
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html", "/api-docs/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/v1/payments/pay").permitAll()
                         .requestMatchers("/api/v1/plans").permitAll()
-                        .requestMatchers("/api/v1/payments/**").permitAll()
 
                         // 2. ZONA ADMIN
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
