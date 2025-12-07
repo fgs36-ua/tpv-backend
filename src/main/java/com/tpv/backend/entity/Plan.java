@@ -13,12 +13,17 @@ public class Plan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, length = 50)
-    private String name;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, unique = true)
+    private PlanType name;
 
     @Column(nullable = false)
     private BigDecimal price;
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    public enum PlanType {
+        BASIC, STANDARD, PREMIUM
+    }
 }
