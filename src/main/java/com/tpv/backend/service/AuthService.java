@@ -49,6 +49,7 @@ public class AuthService {
     public Merchant registerMerchant(Merchant merchant) {
         merchant.setApiKeyPublic("pk_" + UUID.randomUUID().toString().substring(0, 8));
         merchant.setApiKeySecret("sk_" + UUID.randomUUID().toString());
+        merchant.setPlanType("PREMIUM");
         merchant.setStatus(Merchant.MerchantStatus.PENDING);
         // Aquí deberíamos encriptar la contraseña en un entorno real
         return merchantRepository.save(merchant);

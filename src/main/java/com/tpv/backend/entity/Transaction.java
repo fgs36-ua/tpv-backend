@@ -14,7 +14,6 @@ public class Transaction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Relación: Una transacción pertenece a un Comercio
     @ManyToOne
     @JoinColumn(name = "merchant_id", nullable = false)
     private Merchant merchant;
@@ -25,7 +24,7 @@ public class Transaction {
     @Column(length = 3)
     private String currency = "EUR";
 
-    @Column(name = "card_last_four", nullable = false, length = 4)
+    @Column(name = "card_last_four", length = 4)
     private String cardLastFour;
 
     @Enumerated(EnumType.STRING)
@@ -36,6 +35,15 @@ public class Transaction {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(unique = true)
+    private String token;
+
+    @Column(name = "callback_url")
+    private String callbackUrl;
+
+    @Column(name = "external_reference")
+    private String externalReference;
 
     @PrePersist
     protected void onCreate() {
