@@ -18,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import javax.crypto.SecretKey;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -42,13 +43,35 @@ public class AuthService {
         merchant.setStatus(Merchant.MerchantStatus.PENDING);
 
         Plan defaultPlan = planRepository.findByName(Plan.PlanType.PREMIUM)
-                .orElseThrow(() -> new RuntimeException("Error crítico: El plan PREMIUM no existe en la base de datos. Ejecuta el script SQL."));
+                .orElseThrow(() -> new RuntimeException("Error crítico: El plan PREMIUM no existe."));
 
         merchant.setPlan(defaultPlan);
-
         merchant.setPasswordHash(passwordEncoder.encode(merchant.getPasswordHash()));
 
-        return merchantRepository.save(merchant);
+        Merchant savedMerchant = merchantRepository.save(merchant);
+
+        try {
+            List<Technician> admins = technicianRepository.findByRole(Technician.TechnicianRole.ADMIN);
+
+            for (Technician admin : admins) {
+                String subject = "Nuevo Registro: " + savedMerchant.getFiscalName();
+                String body = "Hola " + admin.getFullName() + ",\n\n" +
+                        "Se ha registrado un nuevo comercio en la plataforma:\n" +
+                        "----------------------------------------------------\n" +
+                        "Empresa: " + savedMerchant.getFiscalName() + "\n" +
+                        "Email: " + savedMerchant.getContactEmail() + "\n" +
+                        "Teléfono: " + savedMerchant.getPhone() + "\n" +
+                        "----------------------------------------------------\n\n" +
+                        "Entra al panel de administración para validarlo o bloquearlo.";
+
+                emailService.sendEmail(admin.getEmail(), subject, body);
+            }
+        } catch (Exception e) {
+            // Si falla el email del admin solo lo mostramos en consola.
+            System.err.println("Error notificando al admin: " + e.getMessage());
+        }
+
+        return savedMerchant;
     }
 
     // --- LOGIN UNIFICADO ---
