@@ -1,7 +1,9 @@
 package com.tpv.backend.controller;
 
 import com.tpv.backend.dto.AuthResponse;
+import com.tpv.backend.dto.ForgotPasswordRequest;
 import com.tpv.backend.dto.LoginRequest;
+import com.tpv.backend.dto.ResetPasswordRequest;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +11,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -30,5 +34,19 @@ public class AuthController {
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/forgot-password")
+    @Operation(summary = "Olvidé contraseña", description = "Envía un email con el link de recuperación si el usuario existe.")
+    public ResponseEntity<Void> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+        authService.forgotPassword(request.getEmail());
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Restablecer contraseña", description = "Usa el token del email para cambiar la contraseña.")
+    public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
+        authService.resetPassword(request.getToken(), request.getNewPassword());
+        return ResponseEntity.ok().build();
     }
 }
