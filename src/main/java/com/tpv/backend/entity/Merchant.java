@@ -44,6 +44,9 @@ public class Merchant {
         createdAt = LocalDateTime.now();
     }
 
+    @Column(name = "plan_type")
+    private String planType;
+
     // ENUM interno para los estados
     public enum MerchantStatus {
         PENDING, ACTIVE, BLOCKED

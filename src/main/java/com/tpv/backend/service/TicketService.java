@@ -90,4 +90,33 @@ public class TicketService {
         ticket.setTechnician(newTech);
         return ticketRepository.save(ticket);
     }
+
+    public Ticket updateStatus(Long ticketId, String newStatusStr) {
+        // 1. Obtener usuario logueado
+        String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
+
+        // 2. Seguridad: Solo el técnico asignado (o Admin) puede cambiar estados
+        boolean esAdmin = SecurityContextHolder.getContext().getAuthentication()
+                .getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        boolean esMiTicket = ticket.getTechnician() != null &&
+                ticket.getTechnician().getEmail().equals(emailLogueado);
+
+        if (!esMiTicket && !esAdmin) {
+            throw new RuntimeException("No tienes permiso para gestionar este ticket.");
+        }
+
+        // 3. Cambiar estado
+        try {
+            Ticket.TicketStatus status = Ticket.TicketStatus.valueOf(newStatusStr.toUpperCase());
+            ticket.setStatus(status);
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException("Estado inválido");
+        }
+
+        return ticketRepository.save(ticket);
+    }
 }
