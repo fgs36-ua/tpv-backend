@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,6 +36,9 @@ public class AdminController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Value("${frontend.url}")
+    private String frontendUrl;
+
     // ==========================
     // 1. GESTIÓN DE COMERCIOS
     // ==========================
@@ -53,14 +57,31 @@ public class AdminController {
         Merchant merchant = merchantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
-        Merchant.MerchantStatus newStatus = Merchant.MerchantStatus.valueOf(status.toUpperCase());
-        merchant.setStatus(newStatus);
+        try {
+            Merchant.MerchantStatus newStatus = Merchant.MerchantStatus.valueOf(status.toUpperCase());
+            merchant.setStatus(newStatus);
 
-        // Enviar Email Real
-        if (newStatus == Merchant.MerchantStatus.ACTIVE) {
-            emailService.sendEmail(merchant.getContactEmail(), "¡Cuenta Activada!", "Bienvenido al TPV. Ya puedes entrar y ver tus API Keys.");
-        } else if (newStatus == Merchant.MerchantStatus.BLOCKED) {
-            emailService.sendEmail(merchant.getContactEmail(), "Cuenta Bloqueada", "Tu cuenta ha sido suspendida. Contacta con soporte.");
+            // Enviar Email Real
+            if (newStatus == Merchant.MerchantStatus.ACTIVE) {
+                String asunto = "¡Bienvenido a TPV! Tu cuenta ha sido activada";
+                String cuerpo = "Hola " + merchant.getFiscalName() + ",\n\n" +
+                        "El administrador ha validado tu documentación.\n" +
+                        "Ya puedes iniciar sesión en la plataforma para obtener tus API Keys y empezar a cobrar.\n\n" +
+                        "Accede aquí: " + frontendUrl + "/login";
+
+                emailService.sendEmail(merchant.getContactEmail(), asunto, cuerpo);
+
+            } else if (newStatus == Merchant.MerchantStatus.BLOCKED) {
+                String asunto = "AVISO: Cuenta Suspendida";
+                String cuerpo = "Hola,\n\n" +
+                        "Tu cuenta de comercio ha sido bloqueada por incumplir los términos de servicio.\n" +
+                        "Si crees que es un error, contacta con soporte.";
+
+                emailService.sendEmail(merchant.getContactEmail(), asunto, cuerpo);
+            }
+
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException("Estado inválido. Usa: PENDING, ACTIVE, BLOCKED");
         }
 
         return ResponseEntity.ok(merchantRepository.save(merchant));
