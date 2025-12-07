@@ -118,4 +118,20 @@ public class AdminController {
 
         return ResponseEntity.ok(stats);
     }
+
+    @PutMapping("/merchants/{id}")
+    @Operation(summary = "Editar Comercio", description = "Modificar datos de un cliente (Admin).")
+    public ResponseEntity<Merchant> updateMerchant(@PathVariable Integer id, @RequestBody Merchant datosNuevos) {
+        Merchant merchant = merchantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
+
+        // Actualizamos solo lo editable
+        merchant.setFiscalName(datosNuevos.getFiscalName());
+        merchant.setContactEmail(datosNuevos.getContactEmail());
+        merchant.setPhone(datosNuevos.getPhone());
+
+        // No tocamos password ni API Keys aquí por seguridad
+
+        return ResponseEntity.ok(merchantRepository.save(merchant));
+    }
 }
