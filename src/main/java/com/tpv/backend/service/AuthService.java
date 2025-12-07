@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import javax.crypto.SecretKey;
 import java.time.LocalDateTime;
@@ -29,6 +30,8 @@ public class AuthService {
     private TechnicianRepository technicianRepository;
     @Autowired
     private PlanRepository planRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     public static final SecretKey SECRET_KEY = Jwts.SIG.HS256.key().build();
 
@@ -43,6 +46,8 @@ public class AuthService {
 
         merchant.setPlan(defaultPlan);
 
+        merchant.setPasswordHash(passwordEncoder.encode(merchant.getPasswordHash()));
+
         return merchantRepository.save(merchant);
     }
 
@@ -50,12 +55,16 @@ public class AuthService {
     public AuthResponse login(LoginRequest request) {
         Optional<Technician> tech = technicianRepository.findByEmail(request.getEmail());
         if (tech.isPresent() && tech.get().getPasswordHash().equals(request.getPassword())) {
-            return generateToken(tech.get().getId(), tech.get().getEmail(), tech.get().getRole().toString());
+            if (passwordEncoder.matches(request.getPassword(), tech.get().getPasswordHash())) {
+                return generateToken(tech.get().getId(), tech.get().getEmail(), tech.get().getRole().toString());
+            }
         }
 
         Optional<Merchant> merch = merchantRepository.findByContactEmail(request.getEmail());
         if (merch.isPresent() && merch.get().getPasswordHash().equals(request.getPassword())) {
-            return generateToken(merch.get().getId(), merch.get().getContactEmail(), "MERCHANT");
+            if (passwordEncoder.matches(request.getPassword(), merch.get().getPasswordHash())) {
+                return generateToken(merch.get().getId(), merch.get().getContactEmail(), "MERCHANT");
+            }
         }
 
         throw new RuntimeException("Credenciales inválidas");
