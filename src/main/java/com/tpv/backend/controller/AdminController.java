@@ -8,6 +8,7 @@ import com.tpv.backend.repository.TicketRepository;
 import com.tpv.backend.repository.TransactionRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -121,7 +122,7 @@ public class AdminController {
 
     @PutMapping("/merchants/{id}")
     @Operation(summary = "Editar Comercio", description = "Modificar datos de un cliente (Admin).")
-    public ResponseEntity<Merchant> updateMerchant(@PathVariable Integer id, @RequestBody Merchant datosNuevos) {
+    public ResponseEntity<Merchant> updateMerchant(@PathVariable Integer id, @Valid @RequestBody Merchant datosNuevos) {
         Merchant merchant = merchantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
