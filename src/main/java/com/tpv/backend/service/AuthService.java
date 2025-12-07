@@ -3,14 +3,21 @@ package com.tpv.backend.service;
 import com.tpv.backend.dto.AuthResponse;
 import com.tpv.backend.dto.LoginRequest;
 import com.tpv.backend.entity.Merchant;
+import com.tpv.backend.entity.PasswordResetToken;
+import com.tpv.backend.entity.Plan;
 import com.tpv.backend.entity.Technician;
 import com.tpv.backend.repository.MerchantRepository;
+import com.tpv.backend.repository.PasswordResetTokenRepository;
+import com.tpv.backend.repository.PlanRepository;
 import com.tpv.backend.repository.TechnicianRepository;
 import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +29,18 @@ public class AuthService {
     private MerchantRepository merchantRepository;
     @Autowired
     private TechnicianRepository technicianRepository;
+    @Autowired
+    private PlanRepository planRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Autowired
+    private PasswordResetTokenRepository tokenRepository;
+    @Autowired
+    private EmailService emailService;
+
+    @Value("${frontend.url}")
+    private String frontendUrl;
+    // ----------------------------------------
 
     // Generamos una clave segura compatible con HS256 automáticamente
     public static final SecretKey SECRET_KEY = Jwts.SIG.HS256.key().build();
@@ -69,5 +88,58 @@ public class AuthService {
         response.setRole(role);
         response.setUserId(userId);
         return response;
+    }
+
+    // 1. SOLICITAR CAMBIO (Genera token y manda email)
+    public void forgotPassword(String email) {
+        // Buscamos si existe en Técnicos o Comercios
+        Optional<Technician> tech = technicianRepository.findByEmail(email);
+        Optional<Merchant> merch = merchantRepository.findByContactEmail(email);
+
+        if (tech.isEmpty() && merch.isEmpty()) {
+            return; // Por seguridad, no decimos si el email existe o no
+        }
+
+        // Crear Token
+        String tokenStr = UUID.randomUUID().toString();
+        PasswordResetToken tokenEntity = new PasswordResetToken();
+        tokenEntity.setToken(tokenStr);
+        tokenEntity.setEmail(email);
+        tokenEntity.setExpiryDate(LocalDateTime.now().plusHours(1)); // Caduca en 1 hora
+
+        if (tech.isPresent()) tokenEntity.setUserType(PasswordResetToken.UserType.TECHNICIAN);
+        else tokenEntity.setUserType(PasswordResetToken.UserType.MERCHANT);
+
+        tokenRepository.save(tokenEntity);
+
+        // Enviar Email
+        String link = frontendUrl + "/reset-password?token=" + tokenStr;
+        String body = "Hola,\n\nHas solicitado restablecer tu contraseña.\nPincha aquí: " + link;
+        emailService.sendEmail(email, "Recuperación de Contraseña - TPV", body);
+    }
+
+    // 2. EJECUTAR CAMBIO (Recibe token y nueva pass)
+    public void resetPassword(String token, String newPassword) {
+        PasswordResetToken resetToken = tokenRepository.findByToken(token)
+                .orElseThrow(() -> new RuntimeException("Token inválido"));
+
+        if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("El token ha caducado");
+        }
+
+        String encodedPass = passwordEncoder.encode(newPassword);
+
+        if (resetToken.getUserType() == PasswordResetToken.UserType.TECHNICIAN) {
+            Technician tech = technicianRepository.findByEmail(resetToken.getEmail()).get();
+            tech.setPasswordHash(encodedPass);
+            technicianRepository.save(tech);
+        } else {
+            Merchant merch = merchantRepository.findByContactEmail(resetToken.getEmail()).get();
+            merch.setPasswordHash(encodedPass);
+            merchantRepository.save(merch);
+        }
+
+        // Borrar el token usado
+        tokenRepository.delete(resetToken);
     }
 }

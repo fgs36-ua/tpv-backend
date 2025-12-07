@@ -6,6 +6,7 @@ import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.TechnicianRepository;
 import com.tpv.backend.repository.TicketRepository;
 import com.tpv.backend.repository.TransactionRepository;
+import com.tpv.backend.service.EmailService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -30,6 +31,10 @@ public class AdminController {
     private TransactionRepository transactionRepository;
     @Autowired
     private TicketRepository ticketRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Autowired
+    private EmailService emailService;
 
     // ==========================
     // 1. GESTIÓN DE COMERCIOS
@@ -43,25 +48,20 @@ public class AdminController {
         return ResponseEntity.ok(merchantRepository.findAll());
     }
 
+    // --- VALIDAR COMERCIO CON EMAIL ---
     @PutMapping("/merchants/{id}/status")
-    @Operation(summary = "Validar/Bloquear Comercio", description = "Cambiar estado a ACTIVE o BLOCKED. Simula envío de email.")
     public ResponseEntity<Merchant> updateMerchantStatus(@PathVariable Integer id, @RequestParam String status) {
         Merchant merchant = merchantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
-        try {
-            Merchant.MerchantStatus newStatus = Merchant.MerchantStatus.valueOf(status.toUpperCase());
-            merchant.setStatus(newStatus);
+        Merchant.MerchantStatus newStatus = Merchant.MerchantStatus.valueOf(status.toUpperCase());
+        merchant.setStatus(newStatus);
 
-            // Simulación de Email
-            if (newStatus == Merchant.MerchantStatus.BLOCKED) {
-                System.out.println("📧 [SIMULACIÓN] Email enviado a " + merchant.getContactEmail() + ": Su cuenta ha sido BLOQUEADA.");
-            } else if (newStatus == Merchant.MerchantStatus.ACTIVE) {
-                System.out.println("📧 [SIMULACIÓN] Email enviado a " + merchant.getContactEmail() + ": ¡Bienvenido! Su cuenta está ACTIVA.");
-            }
-
-        } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Estado inválido. Usa: PENDING, ACTIVE, BLOCKED");
+        // Enviar Email Real
+        if (newStatus == Merchant.MerchantStatus.ACTIVE) {
+            emailService.sendEmail(merchant.getContactEmail(), "¡Cuenta Activada!", "Bienvenido al TPV. Ya puedes entrar y ver tus API Keys.");
+        } else if (newStatus == Merchant.MerchantStatus.BLOCKED) {
+            emailService.sendEmail(merchant.getContactEmail(), "Cuenta Bloqueada", "Tu cuenta ha sido suspendida. Contacta con soporte.");
         }
 
         return ResponseEntity.ok(merchantRepository.save(merchant));
