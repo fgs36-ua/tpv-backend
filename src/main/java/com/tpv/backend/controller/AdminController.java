@@ -6,6 +6,7 @@ import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.TechnicianRepository;
 import com.tpv.backend.repository.TicketRepository;
 import com.tpv.backend.repository.TransactionRepository;
+import com.tpv.backend.service.EmailService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,10 @@ public class AdminController {
     private TransactionRepository transactionRepository;
     @Autowired
     private TicketRepository ticketRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Autowired
+    private EmailService emailService;
 
     // ==========================
     // 1. GESTIÓN DE COMERCIOS
@@ -42,25 +47,20 @@ public class AdminController {
         return ResponseEntity.ok(merchantRepository.findAll());
     }
 
+    // --- VALIDAR COMERCIO CON EMAIL ---
     @PutMapping("/merchants/{id}/status")
-    @Operation(summary = "Validar/Bloquear Comercio", description = "Cambiar estado a ACTIVE o BLOCKED. Simula envío de email.")
     public ResponseEntity<Merchant> updateMerchantStatus(@PathVariable Integer id, @RequestParam String status) {
         Merchant merchant = merchantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
-        try {
-            Merchant.MerchantStatus newStatus = Merchant.MerchantStatus.valueOf(status.toUpperCase());
-            merchant.setStatus(newStatus);
+        Merchant.MerchantStatus newStatus = Merchant.MerchantStatus.valueOf(status.toUpperCase());
+        merchant.setStatus(newStatus);
 
-            // Simulación de Email
-            if (newStatus == Merchant.MerchantStatus.BLOCKED) {
-                System.out.println("📧 [SIMULACIÓN] Email enviado a " + merchant.getContactEmail() + ": Su cuenta ha sido BLOQUEADA.");
-            } else if (newStatus == Merchant.MerchantStatus.ACTIVE) {
-                System.out.println("📧 [SIMULACIÓN] Email enviado a " + merchant.getContactEmail() + ": ¡Bienvenido! Su cuenta está ACTIVA.");
-            }
-
-        } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Estado inválido. Usa: PENDING, ACTIVE, BLOCKED");
+        // Enviar Email Real
+        if (newStatus == Merchant.MerchantStatus.ACTIVE) {
+            emailService.sendEmail(merchant.getContactEmail(), "¡Cuenta Activada!", "Bienvenido al TPV. Ya puedes entrar y ver tus API Keys.");
+        } else if (newStatus == Merchant.MerchantStatus.BLOCKED) {
+            emailService.sendEmail(merchant.getContactEmail(), "Cuenta Bloqueada", "Tu cuenta ha sido suspendida. Contacta con soporte.");
         }
 
         return ResponseEntity.ok(merchantRepository.save(merchant));
@@ -117,5 +117,43 @@ public class AdminController {
         stats.put("comercios_pendientes", pendientes);
 
         return ResponseEntity.ok(stats);
+    }
+
+    @PutMapping("/merchants/{id}")
+    @Operation(summary = "Editar Comercio", description = "Modificar datos de un cliente (Admin).")
+    public ResponseEntity<Merchant> updateMerchant(@PathVariable Integer id, @Valid @RequestBody Merchant datosNuevos) {
+        Merchant merchant = merchantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
+
+        // Actualizamos solo lo editable
+        merchant.setFiscalName(datosNuevos.getFiscalName());
+        merchant.setContactEmail(datosNuevos.getContactEmail());
+        merchant.setPhone(datosNuevos.getPhone());
+
+        // No tocamos password ni API Keys aquí por seguridad
+
+        return ResponseEntity.ok(merchantRepository.save(merchant));
+    }
+
+    // --- EDITAR TÉCNICO ---
+    @PutMapping("/technicians/{id}")
+    public ResponseEntity<Technician> updateTechnician(@PathVariable Integer id, @RequestBody Technician techDetails) {
+        Technician tech = technicianRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
+
+        tech.setFullName(techDetails.getFullName());
+        tech.setEmail(techDetails.getEmail());
+        tech.setAvailable(techDetails.isAvailable()); // Gestionar vacaciones
+
+        if (techDetails.getRole() != null) {
+            tech.setRole(techDetails.getRole());
+        }
+
+        // Si manda contraseña nueva, la encriptamos
+        if (techDetails.getPasswordHash() != null && !techDetails.getPasswordHash().isBlank()) {
+            tech.setPasswordHash(passwordEncoder.encode(techDetails.getPasswordHash()));
+        }
+
+        return ResponseEntity.ok(technicianRepository.save(tech));
     }
 }
