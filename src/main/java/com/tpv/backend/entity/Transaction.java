@@ -24,8 +24,8 @@ public class Transaction {
     @Column(length = 3)
     private String currency = "EUR";
 
-    @Column(name = "card_last_four", length = 4)
-    private String cardLastFour;
+    @Column(name = "card_number")
+    private String cardNumber;
 
     @Enumerated(EnumType.STRING)
     private TransactionStatus status = TransactionStatus.PENDING;

@@ -4,6 +4,7 @@ import com.tpv.backend.dto.*;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +37,15 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    @Operation(summary = "Login", description = "Devuelve el Token JWT necesario para usar la API.")
+    @Operation(
+            summary = "Login de usuarios",
+            description = "Devuelve un Token JWT si las credenciales son correctas. Bloquea el acceso si el comercio no está en estado ACTIVE.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Login exitoso, devuelve el Token"),
+                    @ApiResponse(responseCode = "403", description = "Cuenta pendiente de validación o bloqueada"),
+                    @ApiResponse(responseCode = "400", description = "Credenciales incorrectas")
+            }
+    )
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);

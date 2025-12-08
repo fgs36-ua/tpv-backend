@@ -7,6 +7,8 @@ import com.tpv.backend.dto.PaymentResponse;
 import com.tpv.backend.entity.Transaction;
 import com.tpv.backend.service.PaymentService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,9 +23,17 @@ public class PaymentController {
     @Autowired
     private PaymentService paymentService;
 
-    // 1. ENDPOINT PARA TUS COMPAÑEROS (Server-to-Server)
+    // ENDPOINT PARA COMPAÑEROS (Server-to-Server)
     @PostMapping("/init")
-    @Operation(summary = "Iniciar Pago (Para Comercios)", description = "Recibe importe y callback. Devuelve la URL de la pasarela.")
+    @Operation(
+            summary = "Iniciar Pago (Integración Externa)",
+            description = "Endpoint para que tiendas externas inicien un cobro. Requiere la cabecera 'X-API-KEY'.",
+            security = @SecurityRequirement(name = "apiKeyAuth"),
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Pago iniciado, devuelve URL de redirección"),
+                    @ApiResponse(responseCode = "400", description = "API Key inválida o comercio inactivo")
+            }
+    )
     public ResponseEntity<PaymentInitResponse> initPayment(
             @RequestHeader("X-API-KEY") String apiKeySecret,
             @Valid @RequestBody PaymentInitRequest request) {
@@ -32,14 +42,14 @@ public class PaymentController {
         return ResponseEntity.ok(response);
     }
 
-    // 2. ENDPOINT PARA TU FRONTEND (Info del pago)
+    // ENDPOINT PARA FRONTEND (Info del pago)
     @GetMapping("/check/{token}")
     @Operation(summary = "Verificar Token", description = "El frontend llama aquí para saber cuánto cobrar.")
     public ResponseEntity<Transaction> checkToken(@PathVariable String token) {
         return ResponseEntity.ok(paymentService.getTransactionByToken(token));
     }
 
-    // 3. ENDPOINT PARA TU FRONTEND (Ejecutar cobro)
+    // ENDPOINT PARA FRONTEND (Ejecutar cobro)
     @PostMapping("/pay")
     @Operation(summary = "Finalizar Pago", description = "Recibe token y tarjeta. Procesa el cobro.")
     public ResponseEntity<PaymentResponse> pay(@Valid @RequestBody PaymentRequest request) {
