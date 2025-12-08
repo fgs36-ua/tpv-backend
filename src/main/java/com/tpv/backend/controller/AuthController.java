@@ -1,9 +1,6 @@
 package com.tpv.backend.controller;
 
-import com.tpv.backend.dto.AuthResponse;
-import com.tpv.backend.dto.ForgotPasswordRequest;
-import com.tpv.backend.dto.LoginRequest;
-import com.tpv.backend.dto.ResetPasswordRequest;
+import com.tpv.backend.dto.*;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,8 +22,16 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Registro de Comercio", description = "Crea la solicitud de cuenta. Requiere validación del Admin.")
-    public ResponseEntity<Map<String, String>> register(@Valid @RequestBody Merchant merchant) {
+    public ResponseEntity<Map<String, String>> register(@Valid @RequestBody MerchantRegisterRequest request) {
+
+        Merchant merchant = new Merchant();
+        merchant.setFiscalName(request.getFiscalName());
+        merchant.setContactEmail(request.getContactEmail());
+        merchant.setPasswordHash(request.getPassword());
+        merchant.setPhone(request.getPhone());
+
         authService.registerMerchant(merchant);
+
         return ResponseEntity.ok(Map.of("message", "Registro completado. Recibirás un email cuando el administrador valide tu cuenta."));
     }
 
