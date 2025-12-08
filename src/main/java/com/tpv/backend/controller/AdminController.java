@@ -53,6 +53,7 @@ public class AdminController {
 
     // --- VALIDAR COMERCIO CON EMAIL ---
     @PutMapping("/merchants/{id}/status")
+    @Operation(summary = "Actualizar Estado de Comercio", description = "Cambiar el estado de un comercio y notificarle por email.")
     public ResponseEntity<Merchant> updateMerchantStatus(@PathVariable Integer id, @RequestParam String status) {
         Merchant merchant = merchantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
