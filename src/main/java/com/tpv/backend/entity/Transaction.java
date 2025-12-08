@@ -1,5 +1,6 @@
 package com.tpv.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.math.BigDecimal;
@@ -16,6 +17,7 @@ public class Transaction {
 
     @ManyToOne
     @JoinColumn(name = "merchant_id", nullable = false)
+    @JsonIgnoreProperties({"apiKeySecret", "passwordHash", "plan", "createdAt"})
     private Merchant merchant;
 
     @Column(nullable = false)
