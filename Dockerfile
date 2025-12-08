@@ -1,11 +1,13 @@
-# -- ETAPA 1: Construcción (Usa tu PC) --
-FROM --platform=$BUILDPLATFORM maven:3.9.6-eclipse-temurin-17 AS build
+# -- ETAPA 1: Construcción --
+# Usamos una imagen de Maven con Java 21
+FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY . .
 RUN mvn clean package -DskipTests
 
-# -- ETAPA 2: Ejecución (Java 17 sí soporta tu NAS ARM v7) --
-FROM eclipse-temurin:17-jre-jammy
+# -- ETAPA 2: Ejecución --
+# Usamos la imagen ligera de Java 21
+FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
 # Copiamos el JAR generado

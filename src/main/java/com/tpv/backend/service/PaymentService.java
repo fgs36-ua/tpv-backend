@@ -10,6 +10,7 @@ import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.TransactionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.math.BigDecimal;
 import java.util.Random;
