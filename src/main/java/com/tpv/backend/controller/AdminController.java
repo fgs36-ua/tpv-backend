@@ -35,6 +35,8 @@ public class AdminController {
     private TicketRepository ticketRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private EmailService emailService;
 
     @Value("${frontend.url}")
     private String frontendUrl;
