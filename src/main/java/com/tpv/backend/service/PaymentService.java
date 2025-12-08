@@ -23,10 +23,12 @@ public class PaymentService {
     @Autowired
     private MerchantRepository merchantRepository;
 
-    // --- 1. FASE INICIAL (Server-to-Server) ---
-    // Tus compañeros llaman aquí con su API Key Secreta
+    @Value("${frontend.url}")
+    private String frontendUrl;
+
+    // FASE INICIAL (Server-to-Server)
     public PaymentInitResponse initiatePayment(String apiKeySecret, PaymentInitRequest request) {
-        // A. Validar Comercio por API Key
+        // Validar Comercio por API Key
         Merchant merchant = merchantRepository.findAll().stream()
                 .filter(m -> apiKeySecret.equals(m.getApiKeySecret()))
                 .findFirst()
@@ -36,31 +38,31 @@ public class PaymentService {
             throw new RuntimeException("El comercio no está activo.");
         }
 
-        // B. Crear Transacción "Pendiente"
+        // Crear Transacción "Pendiente"
         Transaction tx = new Transaction();
         tx.setMerchant(merchant);
         tx.setAmount(BigDecimal.valueOf(request.getAmount()));
         tx.setCallbackUrl(request.getCallbackUrl());
         tx.setExternalReference(request.getExternalReference());
-        tx.setToken(UUID.randomUUID().toString()); // Generamos token único
+        tx.setToken(UUID.randomUUID().toString());
         tx.setStatus(Transaction.TransactionStatus.PENDING);
 
         transactionRepository.save(tx);
 
-        // C. Devolver la URL de tu Frontend
+        // Devolver la URL de tu Frontend
         PaymentInitResponse response = new PaymentInitResponse();
         response.setToken(tx.getToken());
-        // OJO: Aquí pondrás la URL de tu Vercel cuando la tengas. De momento pon localhost.
-        response.setPaymentUrl("http://localhost:5173/pay?token=" + tx.getToken());
+        // Url del frontend donde el cliente hará el pago
+        response.setPaymentUrl(frontendUrl + "/pay?token=" + tx.getToken());
 
         return response;
     }
 
-    // --- 2. FASE PAGO (Desde tu Frontend Vue) ---
+    // FASE PAGO (Desde Frontend)
     public PaymentResponse processPayment(PaymentRequest request) {
         PaymentResponse response = new PaymentResponse();
 
-        // A. Buscar la transacción por el TOKEN (no por ID)
+        // Buscar la transacción por el TOKEN
         Transaction tx = transactionRepository.findAll().stream()
                 .filter(t -> t.getToken().equals(request.getToken()))
                 .findFirst()
@@ -70,11 +72,10 @@ public class PaymentService {
             throw new RuntimeException("Esta transacción ya ha sido procesada.");
         }
 
-        // B. Guardar tarjeta (simulada)
-        String card = request.getCardNumber();
-        tx.setCardLastFour(card.length() > 4 ? card.substring(card.length() - 4) : "0000");
+        // Guardar tarjeta
+        tx.setCardNumber(request.getCardNumber());
 
-        // C. Simular Éxito/Fallo (Regla del 40%)
+        // Simular Éxito/Fallo (40% de fallo)
         int randomChance = new Random().nextInt(10);
         if (randomChance < 4) {
             tx.setStatus(Transaction.TransactionStatus.FAILED);
