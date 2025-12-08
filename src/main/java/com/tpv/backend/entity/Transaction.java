@@ -24,7 +24,7 @@ public class Transaction {
     @Column(length = 3)
     private String currency = "EUR";
 
-    @Column(name = "card_number", nullable = false)
+    @Column(name = "card_number")
     private String cardNumber;
 
     @Enumerated(EnumType.STRING)
