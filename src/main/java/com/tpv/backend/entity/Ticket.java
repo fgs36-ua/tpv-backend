@@ -1,5 +1,6 @@
 package com.tpv.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
@@ -15,6 +16,7 @@ public class Ticket {
 
     @ManyToOne
     @JoinColumn(name = "merchant_id", nullable = false)
+    @JsonIgnoreProperties({"apiKeySecret", "passwordHash", "plan"})
     private Merchant merchant;
 
     // Puede ser NULL al principio hasta que se asigne un técnico

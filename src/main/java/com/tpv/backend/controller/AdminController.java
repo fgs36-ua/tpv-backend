@@ -39,19 +39,19 @@ public class AdminController {
     @Value("${frontend.url}")
     private String frontendUrl;
 
-    // ==========================
-    // 1. GESTIÓN DE COMERCIOS
-    // ==========================
+    // GESTIÓN DE COMERCIOS
 
     @GetMapping("/merchants")
     @Operation(summary = "Listar Comercios", description = "Ver todas las empresas para validar las pendientes.")
     public ResponseEntity<List<Merchant>> getAllMerchants() {
-        // Al devolver los comercios, verás sus claves API.
-        // Como es el Admin, está permitido.
-        return ResponseEntity.ok(merchantRepository.findAll());
+        List<Merchant> merchants = merchantRepository.findAll();
+
+        merchants.forEach(m -> m.setApiKeySecret("sk_********************************"));
+
+        return ResponseEntity.ok(merchants);
     }
 
-    // --- VALIDAR COMERCIO CON EMAIL ---
+    // VALIDAR COMERCIO CON EMAIL
     @PutMapping("/merchants/{id}/status")
     @Operation(summary = "Actualizar Estado de Comercio", description = "Cambiar el estado de un comercio y notificarle por email.")
     public ResponseEntity<Merchant> updateMerchantStatus(@PathVariable Integer id, @RequestParam String status) {
@@ -88,9 +88,7 @@ public class AdminController {
         return ResponseEntity.ok(merchantRepository.save(merchant));
     }
 
-    // ==========================
-    // 2. GESTIÓN DE TÉCNICOS (CRUD)
-    // ==========================
+    // GESTIÓN DE TÉCNICOS (CRUD)
 
     @GetMapping("/technicians")
     @Operation(summary = "Listar Equipo Técnico", description = "Ver todos los empleados.")
@@ -119,9 +117,7 @@ public class AdminController {
         return ResponseEntity.noContent().build();
     }
 
-    // ==========================
-    // 3. DASHBOARD GLOBAL
-    // ==========================
+    // DASHBOARD GLOBAL
 
     @GetMapping("/dashboard")
     @Operation(summary = "Métricas Globales", description = "Datos resumen para el Webmaster.")
