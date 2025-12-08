@@ -155,4 +155,26 @@ public class AdminController {
 
         return ResponseEntity.ok(merchantRepository.save(merchant));
     }
+
+    @PutMapping("/technicians/{id}")
+    @Operation(summary = "Editar Técnico", description = "Modificar datos de un empleado.")
+    public ResponseEntity<Technician> updateTechnician(@PathVariable Integer id, @RequestBody Technician techDetails) {
+        Technician tech = technicianRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
+
+        tech.setFullName(techDetails.getFullName());
+        tech.setEmail(techDetails.getEmail());
+        tech.setAvailable(techDetails.isAvailable());
+
+        if (techDetails.getRole() != null) {
+            tech.setRole(techDetails.getRole());
+        }
+
+        // Si manda contraseña nueva, la encriptamos
+        if (techDetails.getPasswordHash() != null && !techDetails.getPasswordHash().isBlank()) {
+            tech.setPasswordHash(passwordEncoder.encode(techDetails.getPasswordHash()));
+        }
+
+        return ResponseEntity.ok(technicianRepository.save(tech));
+    }
 }
