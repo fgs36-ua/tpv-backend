@@ -3,9 +3,11 @@ package com.tpv.backend.service;
 import com.tpv.backend.dto.AuthResponse;
 import com.tpv.backend.dto.LoginRequest;
 import com.tpv.backend.entity.Merchant;
+import com.tpv.backend.entity.PasswordResetToken;
 import com.tpv.backend.entity.Plan;
 import com.tpv.backend.entity.Technician;
 import com.tpv.backend.repository.MerchantRepository;
+import com.tpv.backend.repository.PasswordResetTokenRepository;
 import com.tpv.backend.repository.PlanRepository;
 import com.tpv.backend.repository.TechnicianRepository;
 import io.jsonwebtoken.Jwts;
@@ -13,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import javax.crypto.SecretKey;
 import java.time.LocalDateTime;
@@ -33,6 +34,14 @@ public class AuthService {
     private PlanRepository planRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private PasswordResetTokenRepository tokenRepository;
+    @Autowired
+    private EmailService emailService;
+
+    @Value("${frontend.url}")
+    private String frontendUrl;
+    // ----------------------------------------
 
     public static final SecretKey SECRET_KEY = Jwts.SIG.HS256.key().build();
 

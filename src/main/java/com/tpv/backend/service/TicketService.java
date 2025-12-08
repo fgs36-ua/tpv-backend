@@ -26,13 +26,11 @@ public class TicketService {
 
     // --- CREAR TICKET (Con seguridad) ---
     public Ticket createTicket(TicketRequest request) {
-        // 1. SEGURIDAD: Identificamos al comercio por su Token, NO por el JSON
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Merchant merchant = merchantRepository.findByContactEmail(emailLogueado)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado o token inválido"));
 
-        // 2. Crear el objeto Ticket (Asociado al comercio real del token)
         Ticket ticket = new Ticket();
         ticket.setMerchant(merchant);
         ticket.setSubject(request.getSubject());
