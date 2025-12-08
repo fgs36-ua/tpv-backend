@@ -27,7 +27,12 @@ import org.springframework.context.annotation.Configuration;
                         "* **Gestión de Comercios:** Registro, autenticación y gestión de API Keys.\n" +
                         "* **Pasarela de Pagos:** Integración 'Server-to-Server' para procesar cobros.\n" +
                         "* **Sistema de Soporte:** Gestión de tickets e incidencias técnicas.\n" +
-                        "* **Dashboard:** Consulta de transacciones y devoluciones.",
+                        "* **Dashboard:** Consulta de transacciones y devoluciones.\n\n" +
+
+                        "**Instrucciones de Acceso:**\n" +
+                        "1. **Token JWT (Panel de Control):** Regístrate como comercio (`/api/auth/register`) y espera la validación del administrador. Una vez activo, usa `/api/auth/login` para obtener el Token.\n" +
+                        "2. **X-API-KEY (Integración Pasarela):** Accede a tu perfil de comercio o use el endpoint de regeneración de claves para obtener su `Secret Key`. Esta clave debe enviarse en la cabecera `X-API-KEY` para iniciar pagos.",
+
                 contact = @Contact(
                         name = "Fabián Godoy Silvestre (Portavoz)",
                         email = "fgs36@gcloud.ua.es"
