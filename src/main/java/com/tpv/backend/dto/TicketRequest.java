@@ -1,5 +1,6 @@
 package com.tpv.backend.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -7,11 +8,14 @@ import lombok.Data;
 @Data
 public class TicketRequest {
     @NotNull
-    private Integer merchantId; // Quién abre la incidencia
+    @Schema(description = "ID del comercio que abre el ticket", example = "1")
+    private Integer merchantId;
 
     @NotBlank
-    private String subject;     // "No me funciona el cobro"
+    @Schema(description = "Asunto del problema", example = "Error al procesar tarjeta VISA")
+    private String subject;
 
     @NotBlank
-    private String description; // "He intentado cobrar 50 euros y..."
+    @Schema(description = "Descripción detallada", example = "Ayer a las 10:00 intenté cobrar y salió error 500.")
+    private String description;
 }
