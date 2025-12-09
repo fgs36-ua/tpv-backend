@@ -1,7 +1,6 @@
 package com.tpv.backend.service;
 
 import com.tpv.backend.dto.RefundRequest;
-import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Refund;
 import com.tpv.backend.entity.Transaction;
 import com.tpv.backend.repository.MerchantRepository;
