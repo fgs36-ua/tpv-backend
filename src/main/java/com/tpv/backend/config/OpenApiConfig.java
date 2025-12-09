@@ -33,6 +33,27 @@ import org.springframework.context.annotation.Configuration;
                         "1. **Token JWT (Panel de Control):** Regístrate como comercio (`/api/auth/register`) y espera la validación del administrador. Una vez activo, usa `/api/auth/login` para obtener el Token.\n" +
                         "2. **X-API-KEY (Integración Pasarela):** Accede a tu perfil de comercio o use el endpoint de regeneración de claves para obtener su `Secret Key`. Esta clave debe enviarse en la cabecera `X-API-KEY` para iniciar pagos.\n\n" +
 
+                        "**Guía de Integración:**\n" +
+                        "A continuación se muestra un ejemplo de cómo integrar la pasarela en tu tienda utilizando JavaScript:\n" +
+                        "```javascript\n" +
+                        "// Ejemplo de integración con la API\n" +
+                        "const response = await fetch('[https://tpv-backend-cbbg.onrender.com/api/v1/payments/init](https://tpv-backend-cbbg.onrender.com/api/v1/payments/init)', {\n" +
+                        "  method: 'POST',\n" +
+                        "  headers: {\n" +
+                        "    'Content-Type': 'application/json',\n" +
+                        "    'X-API-KEY': 'sk_TU_CLAVE_SECRETA'  // Reemplaza con tu clave secreta\n" +
+                        "  },\n" +
+                        "  body: JSON.stringify({\n" +
+                        "    amount: 49.99,\n" +
+                        "    callbackUrl: '[https://tu-tienda.com/checkout/success](https://tu-tienda.com/checkout/success)',\n" +
+                        "    externalReference: 'ORDER-123'\n" +
+                        "  })\n" +
+                        "});\n" +
+                        "\n" +
+                        "const { paymentUrl } = await response.json();\n" +
+                        "// Redirige al usuario a paymentUrl para completar el pago\n" +
+                        "```\n\n" +
+
                         "**Nota:**\n" +
                         "Esta API está abierta y puede usarse con el botón `Try it out` para facilitar las pruebas y la corrección. " +
                         "En la versión final de producción, se restringirá el acceso mediante políticas **CORS** para permitir peticiones únicamente desde el Frontend oficial, " +
