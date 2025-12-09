@@ -34,9 +34,11 @@ import org.springframework.context.annotation.Configuration;
                         "2. **X-API-KEY (Integración Pasarela):** Accede a tu perfil de comercio o use el endpoint de regeneración de claves para obtener su `Secret Key`. Esta clave debe enviarse en la cabecera `X-API-KEY` para iniciar pagos.\n\n" +
 
                         "**Guía de Integración:**\n" +
-                        "A continuación se muestra un ejemplo de cómo integrar la pasarela en tu tienda utilizando JavaScript:\n" +
+                        "**ADVERTENCIA DE SEGURIDAD:** El siguiente código debe ejecutarse siempre desde su Servidor (Backend). **Nunca exponga su Clave Secreta (`sk_`) en el código del Frontend (Navegador).**\n\n" +
+
+                        "A continuación se muestra un ejemplo de cómo integrar la pasarela en tu tienda utilizando JavaScript (Node.js):\n" +
                         "```javascript\n" +
-                        "// Ejemplo de integración con la API\n" +
+                        "// Ejemplo de integración con la API (Server-side)\n" +
                         "const response = await fetch('[https://tpv-backend-cbbg.onrender.com/api/v1/payments/init](https://tpv-backend-cbbg.onrender.com/api/v1/payments/init)', {\n" +
                         "  method: 'POST',\n" +
                         "  headers: {\n" +
