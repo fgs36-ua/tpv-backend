@@ -3,7 +3,6 @@ package com.tpv.backend.service;
 import com.tpv.backend.dto.RefundRequest;
 import com.tpv.backend.entity.Refund;
 import com.tpv.backend.entity.Transaction;
-import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.RefundRepository;
 import com.tpv.backend.repository.TransactionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +16,6 @@ public class RefundService {
     private RefundRepository refundRepository;
     @Autowired
     private TransactionRepository transactionRepository;
-    @Autowired
-    private MerchantRepository merchantRepository;
 
     public Refund processRefund(RefundRequest request) {
         // 1. Buscamos la transacción original
