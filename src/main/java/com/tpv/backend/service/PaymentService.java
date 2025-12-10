@@ -102,4 +102,20 @@ public class PaymentService {
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Token inválido"));
     }
+
+    // Las tiendas llaman aquí para preguntar: "¿El token X está pagado?"
+    public Transaction verifyPayment(String token, String apiKeySecret) {
+        // Buscar transacción
+        Transaction tx = transactionRepository.findAll().stream()
+                .filter(t -> t.getToken().equals(token))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Transacción no encontrada"));
+
+        // Comprobar que quien pregunta es el dueño
+        if (!tx.getMerchant().getApiKeySecret().equals(apiKeySecret)) {
+            throw new RuntimeException("ACCESO DENEGADO: API Key incorrecta para esta transacción.");
+        }
+
+        return tx;
+    }
 }
