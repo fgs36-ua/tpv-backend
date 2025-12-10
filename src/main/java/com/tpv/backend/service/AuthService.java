@@ -41,13 +41,11 @@ public class AuthService {
 
     @Value("${frontend.url}")
     private String frontendUrl;
-    // ----------------------------------------
 
     public static final SecretKey SECRET_KEY = Jwts.SIG.HS256.key().build();
 
-    // --- REGISTRO DE COMERCIO ---
+    // REGISTRO DE COMERCIO
     public Merchant registerMerchant(Merchant merchant) {
-        merchant.setApiKeyPublic("pk_" + UUID.randomUUID().toString().substring(0, 8));
         merchant.setApiKeySecret("sk_" + UUID.randomUUID().toString());
         merchant.setStatus(Merchant.MerchantStatus.PENDING);
 
@@ -83,10 +81,10 @@ public class AuthService {
         return savedMerchant;
     }
 
-    // --- LOGIN UNIFICADO ---
+    // LOGIN UNIFICADO
     public AuthResponse login(LoginRequest request) {
 
-        // 1. ¿Es Técnico?
+        // ¿Es Técnico?
         Optional<Technician> tech = technicianRepository.findByEmail(request.getEmail());
         if (tech.isPresent()) {
             if (!tech.get().isActive()) {
@@ -97,7 +95,7 @@ public class AuthService {
             }
         }
 
-        // 2. ¿Es Comercio?
+        // ¿Es Comercio?
         Optional<Merchant> merch = merchantRepository.findByContactEmail(request.getEmail());
         if (merch.isPresent()) {
             if (merch.get().getStatus() != Merchant.MerchantStatus.ACTIVE) {
@@ -111,7 +109,7 @@ public class AuthService {
         throw new RuntimeException("Credenciales inválidas");
     }
 
-    // --- GENERAR TOKEN ---
+    // GENERAR TOKEN
     private AuthResponse generateToken(Integer userId, String email, String role) {
         String token = Jwts.builder()
                 .subject(email)
@@ -129,7 +127,7 @@ public class AuthService {
         return response;
     }
 
-    // 1. SOLICITAR CAMBIO (Genera token y manda email)
+    // SOLICITAR CAMBIO (Genera token y manda email)
     public void forgotPassword(String email) {
         // Buscamos si existe en Técnicos o Comercios
         Optional<Technician> tech = technicianRepository.findByEmail(email);
@@ -157,7 +155,7 @@ public class AuthService {
         emailService.sendEmail(email, "Recuperación de Contraseña - TPV", body);
     }
 
-    // 2. EJECUTAR CAMBIO (Recibe token y nueva pass)
+    // EJECUTAR CAMBIO (Recibe token y nueva pass)
     public void resetPassword(String token, String newPassword) {
         PasswordResetToken resetToken = tokenRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException("Token inválido"));
