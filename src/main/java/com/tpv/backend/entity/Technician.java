@@ -30,6 +30,9 @@ public class Technician {
     @Column(name = "is_available")
     private boolean isAvailable = true;
 
+    @Column(name = "active")
+    private boolean active = true;
+
     public enum TechnicianRole {
         ADMIN, SUPPORT
     }
