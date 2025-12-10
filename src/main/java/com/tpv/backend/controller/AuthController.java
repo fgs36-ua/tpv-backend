@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -63,5 +64,17 @@ public class AuthController {
     public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
         authService.resetPassword(request.getToken(), request.getNewPassword());
         return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/change-password")
+    @Operation(summary = "Cambiar Contraseña (Unificado)", description = "Sirve tanto para Comercios como para Técnicos. Requiere estar logueado.")
+    public ResponseEntity<Map<String, String>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        // Obtener quién llama (extraído del Token JWT)
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        // Delegar al servicio unificado
+        authService.changePassword(email, request.getOldPassword(), request.getNewPassword());
+
+        return ResponseEntity.ok(Map.of("message", "Contraseña actualizada correctamente."));
     }
 }
