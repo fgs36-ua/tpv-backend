@@ -89,6 +89,9 @@ public class AuthService {
         // 1. ¿Es Técnico?
         Optional<Technician> tech = technicianRepository.findByEmail(request.getEmail());
         if (tech.isPresent()) {
+            if (!tech.get().isActive()) {
+                throw new RuntimeException("Esta cuenta de técnico ha sido desactivada.");
+            }
             if (passwordEncoder.matches(request.getPassword(), tech.get().getPasswordHash())) {
                 return generateToken(tech.get().getId(), tech.get().getEmail(), tech.get().getRole().toString());
             }

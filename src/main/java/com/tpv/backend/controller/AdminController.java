@@ -110,12 +110,16 @@ public class AdminController {
     }
 
     @DeleteMapping("/technicians/{id}")
-    @Operation(summary = "Despedir Técnico", description = "Elimina un técnico del sistema.")
+    @Operation(summary = "Despedir Técnico (Baja)", description = "Desactiva la cuenta del técnico para que no pueda acceder ni recibir tickets, pero mantiene su histórico.")
     public ResponseEntity<Void> deleteTechnician(@PathVariable Integer id) {
-        if (!technicianRepository.existsById(id)) {
-            throw new RuntimeException("Técnico no encontrado");
-        }
-        technicianRepository.deleteById(id);
+        Technician tech = technicianRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
+
+        tech.setActive(false);
+        tech.setAvailable(false);
+
+        technicianRepository.save(tech);
+
         return ResponseEntity.noContent().build();
     }
 
