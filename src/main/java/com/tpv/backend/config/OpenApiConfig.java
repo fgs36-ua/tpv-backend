@@ -33,27 +33,54 @@ import org.springframework.context.annotation.Configuration;
                         "1. **Token JWT (Panel de Control):** Regístrate como comercio (`/api/auth/register`) y espera la validación del administrador. Una vez activo, usa `/api/auth/login` para obtener el Token.\n" +
                         "2. **X-API-KEY (Integración Pasarela):** Accede a tu perfil de comercio o use el endpoint de regeneración de claves para obtener su `Secret Key`. Esta clave debe enviarse en la cabecera `X-API-KEY` para iniciar pagos.\n\n" +
 
-                        "**Guía de Integración:**\n" +
-                        "**ADVERTENCIA DE SEGURIDAD:** El siguiente código debe ejecutarse siempre desde vuestro Servidor (Backend). **Nunca expongais vuestra Clave Secreta (`sk_`) en el código del Frontend (Navegador).**\n\n" +
+                        "--- \n\n" +
+                        "**Guía de Implementación para Tiendas Externas**\n\n" +
 
-                        "A continuación se muestra un ejemplo de cómo integrar la pasarela en tu tienda utilizando JavaScript (Node.js):\n" +
-                        "```javascript\n" +
-                        "// Ejemplo de integración con la API (Server-side)\n" +
-                        "const response = await fetch('[https://tpv-backend-cbbg.onrender.com/api/v1/payments/init](https://tpv-backend-cbbg.onrender.com/api/v1/payments/init)', {\n" +
-                        "  method: 'POST',\n" +
-                        "  headers: {\n" +
-                        "    'Content-Type': 'application/json',\n" +
-                        "    'X-API-KEY': 'sk_TU_CLAVE_SECRETA'  // Reemplaza con tu clave secreta\n" +
-                        "  },\n" +
-                        "  body: JSON.stringify({\n" +
-                        "    amount: 49.99,\n" +
-                        "    callbackUrl: '[https://tu-tienda.com/checkout/success](https://tu-tienda.com/checkout/success)',\n" +
-                        "    externalReference: 'ORDER-123'\n" +
-                        "  })\n" +
-                        "});\n" +
+                        "1. **Iniciar Pago (Backend):** Tu servidor llama a `POST /api/v1/payments/init` enviando el importe y la URL de retorno (`callbackUrl`).\n" +
+                        "2. **Redirección:** Recibirás un `paymentUrl` y un `token`. Redirige el navegador de tu cliente a esa URL.\n" +
+                        "3. **Procesamiento:** El cliente introduce su tarjeta en nuestra pasarela segura.\n" +
+                        "4. **Retorno:** Al terminar, redirigimos al cliente a tu `callbackUrl` añadiendo los parámetros `?token=...` y `?ref=...`.\n" +
+                        "5. **Verificación (Backend):** **¡IMPORTANTE!** Tu servidor debe capturar el token de la URL y llamar a `GET /api/v1/payments/verify/{token}` (con tu API Key) para confirmar que el pago es válido antes de entregar el pedido.\n\n" +
+
+                        "### 1. Iniciar Pago y Redirigir (Backend)\n" +
+                        "```java\n" +
+                        "// Ejemplo en Java 11+ con HttpClient\n" +
+                        "HttpClient client = HttpClient.newHttpClient();\n" +
+                        "String jsonBody = \"{\" +\n" +
+                        "        \"  \\\"amount\\\": 49.99,\" +\n" +
+                        "        \"  \\\"callbackUrl\\\": \\\"[https://tu-tienda.com/api/callback/tpv](https://tu-tienda.com/api/callback/tpv)\\\",\" +\n" +
+                        "        \"  \\\"externalReference\\\": \\\"ORDER-5001\\\"\" +\n" +
+                        "        \"}\";\n" +
                         "\n" +
-                        "const { paymentUrl } = await response.json();\n" +
-                        "// Redirige al usuario a paymentUrl para completar el pago\n" +
+                        "HttpRequest request = HttpRequest.newBuilder()\n" +
+                        "    .uri(URI.create(\"[https://tpv-backend-cbbg.onrender.com/api/v1/payments/init](https://tpv-backend-cbbg.onrender.com/api/v1/payments/init)\"))\n" +
+                        "    .header(\"Content-Type\", \"application/json\")\n" +
+                        "    .header(\"X-API-KEY\", \"sk_TU_CLAVE_SECRETA\") // Tu clave secreta\n" +
+                        "    .POST(HttpRequest.BodyPublishers.ofString(jsonBody))\n" +
+                        "    .build();\n" +
+                        "\n" +
+                        "HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());\n" +
+                        "// Parsear response.body() para obtener 'paymentUrl' y redirigir al usuario\n" +
+                        "```\n\n" +
+
+                        "### 2. Recibir Retorno y Verificar (Backend)\n" +
+                        "El usuario volverá a tu `callbackUrl` con parámetros (`?token=...&ref=...`). Captura el token y verifícalo:\n" +
+                        "```java\n" +
+                        "String token = request.getParameter(\"token\"); // Obtener de la URL\n" +
+                        "\n" +
+                        "HttpRequest verifyReq = HttpRequest.newBuilder()\n" +
+                        "    .uri(URI.create(\"[https://tpv-backend-cbbg.onrender.com/api/v1/payments/verify/](https://tpv-backend-cbbg.onrender.com/api/v1/payments/verify/)\" + token))\n" +
+                        "    .header(\"X-API-KEY\", \"sk_TU_CLAVE_SECRETA\")\n" +
+                        "    .GET()\n" +
+                        "    .build();\n" +
+                        "\n" +
+                        "HttpResponse<String> verifyRes = client.send(verifyReq, HttpResponse.BodyHandlers.ofString());\n" +
+                        "\n" +
+                        "if (verifyRes.statusCode() == 200 && verifyRes.body().contains(\"COMPLETED\")) {\n" +
+                        "    // PAGO CONFIRMADO: Entregar pedido\n" +
+                        "} else {\n" +
+                        "    // Error o intento de fraude\n" +
+                        "}\n" +
                         "```\n\n" +
 
                         "**Nota:**\n" +
