@@ -56,4 +56,22 @@ public class PaymentController {
         PaymentResponse response = paymentService.processPayment(request);
         return ResponseEntity.ok(response);
     }
+
+    // ENDPOINT PARA COMPAÑEROS (Verificar estado del pago)
+    @GetMapping("/verify/{token}")
+    @Operation(
+            summary = "Verificar Estado (Server-to-Server)",
+            description = "Endpoint seguro para que las tiendas comprueben si un pago se completó. Requiere X-API-KEY.",
+            security = @SecurityRequirement(name = "apiKeyAuth"),
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Devuelve el estado actual de la transacción"),
+                    @ApiResponse(responseCode = "403", description = "API Key incorrecta")
+            }
+    )
+    public ResponseEntity<Transaction> verifyPayment(
+            @PathVariable String token,
+            @RequestHeader("X-API-KEY") String apiKeySecret) {
+
+        return ResponseEntity.ok(paymentService.verifyPayment(token, apiKeySecret));
+    }
 }
