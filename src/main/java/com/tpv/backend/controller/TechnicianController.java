@@ -25,10 +25,23 @@ public class TechnicianController {
     private TechnicianRepository technicianRepository;
 
     @GetMapping
-    @Operation(summary = "Listar Compañeros Activos", description = "Devuelve una lista de técnicos activos para poder asignarles o delegarles tickets.")
+    @Operation(summary = "Listar Compañeros Activos", description = "Devuelve una lista de técnicos activos.")
     public ResponseEntity<List<Technician>> getActiveTechnicians() {
         // Solo devolvemos los que NO han sido borrados/despedidos
         return ResponseEntity.ok(technicianRepository.findByActiveTrue());
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "Mi Perfil", description = "Devuelve los datos del técnico logueado.")
+    public ResponseEntity<Technician> getMyProfile() {
+        // Identificar al usuario logueado
+        String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        // Buscar en la BD
+        Technician tech = technicianRepository.findByEmail(emailLogueado)
+                .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
+
+        return ResponseEntity.ok(tech);
     }
 
     @PutMapping("/me")
