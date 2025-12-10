@@ -26,9 +26,6 @@ public class Merchant {
 
     private String phone;
 
-    @Column(name = "api_key_public", unique = true)
-    private String apiKeyPublic;
-
     @Column(name = "api_key_secret", unique = true)
     private String apiKeySecret;
 
