@@ -179,4 +179,32 @@ public class AuthService {
         // Borrar el token usado
         tokenRepository.delete(resetToken);
     }
+
+    public void changePassword(String email, String oldPassword, String newPassword) {
+        // Busco primero si es un Técnico
+        Optional<Technician> techOpt = technicianRepository.findByEmail(email);
+        if (techOpt.isPresent()) {
+            Technician tech = techOpt.get();
+            if (!passwordEncoder.matches(oldPassword, tech.getPasswordHash())) {
+                throw new RuntimeException("La contraseña actual es incorrecta.");
+            }
+            tech.setPasswordHash(passwordEncoder.encode(newPassword));
+            technicianRepository.save(tech);
+            return;
+        }
+
+        // Si no, busco si es un Comercio
+        Optional<Merchant> merchOpt = merchantRepository.findByContactEmail(email);
+        if (merchOpt.isPresent()) {
+            Merchant merchant = merchOpt.get();
+            if (!passwordEncoder.matches(oldPassword, merchant.getPasswordHash())) {
+                throw new RuntimeException("La contraseña actual es incorrecta.");
+            }
+            merchant.setPasswordHash(passwordEncoder.encode(newPassword));
+            merchantRepository.save(merchant);
+            return;
+        }
+
+        throw new RuntimeException("Usuario no encontrado.");
+    }
 }
