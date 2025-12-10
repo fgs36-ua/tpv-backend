@@ -11,4 +11,6 @@ public interface TechnicianRepository extends JpaRepository<Technician, Integer>
     List<Technician> findByRoleAndIsAvailableTrue(Technician.TechnicianRole role);
 
     List<Technician> findByRole(Technician.TechnicianRole role);
+
+    List<Technician> findByActiveTrue();
 }
