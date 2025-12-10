@@ -1,6 +1,5 @@
 package com.tpv.backend.controller;
 
-import com.tpv.backend.dto.ChangePasswordRequest;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.repository.MerchantRepository;
 import io.swagger.v3.oas.annotations.Operation;
@@ -85,25 +84,5 @@ public class MerchantController {
         updatedMerchant.setApiKeySecret("sk_********************************");
 
         return ResponseEntity.ok(updatedMerchant);
-    }
-
-    @PutMapping("/me/password")
-    @Operation(summary = "Cambiar Contraseña", description = "Requiere la contraseña actual para establecer una nueva.")
-    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        // Obtener usuario logueado
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Merchant merchant = merchantRepository.findByContactEmail(email)
-                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
-
-        // Verificar la contraseña actual
-        if (!passwordEncoder.matches(request.getOldPassword(), merchant.getPasswordHash())) {
-            throw new RuntimeException("La contraseña actual es incorrecta.");
-        }
-
-        // Encriptar y guardar la nueva
-        merchant.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
-        merchantRepository.save(merchant);
-
-        return ResponseEntity.ok().build();
     }
 }

@@ -1,6 +1,10 @@
 package com.tpv.backend.controller;
 
+import com.tpv.backend.dto.TechnicianUpdateRequest;
 import com.tpv.backend.entity.Technician;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 import com.tpv.backend.repository.TechnicianRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,5 +29,27 @@ public class TechnicianController {
     public ResponseEntity<List<Technician>> getActiveTechnicians() {
         // Solo devolvemos los que NO han sido borrados/despedidos
         return ResponseEntity.ok(technicianRepository.findByActiveTrue());
+    }
+
+    @PutMapping("/me")
+    @Operation(summary = "Editar Mis Datos", description = "Permite al técnico modificar su nombre y email.")
+    public ResponseEntity<Technician> updateMyProfile(@Valid @RequestBody TechnicianUpdateRequest request) {
+        // Identificar al usuario logueado
+        String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        Technician tech = technicianRepository.findByEmail(emailLogueado)
+                .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
+
+        // Si cambia el email, verificar que no esté ocupado
+        if (!tech.getEmail().equals(request.getEmail()) &&
+                technicianRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new RuntimeException("Ese email ya está registrado por otro técnico.");
+        }
+
+        // Actualizar
+        tech.setFullName(request.getFullName());
+        tech.setEmail(request.getEmail());
+
+        return ResponseEntity.ok(technicianRepository.save(tech));
     }
 }
