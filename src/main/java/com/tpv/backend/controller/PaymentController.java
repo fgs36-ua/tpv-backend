@@ -1,9 +1,6 @@
 package com.tpv.backend.controller;
 
-import com.tpv.backend.dto.PaymentInitRequest;
-import com.tpv.backend.dto.PaymentInitResponse;
-import com.tpv.backend.dto.PaymentRequest;
-import com.tpv.backend.dto.PaymentResponse;
+import com.tpv.backend.dto.*;
 import com.tpv.backend.entity.Transaction;
 import com.tpv.backend.service.PaymentService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,6 +51,32 @@ public class PaymentController {
     @Operation(summary = "Finalizar Pago", description = "Recibe token y tarjeta. Procesa el cobro.")
     public ResponseEntity<PaymentResponse> pay(@Valid @RequestBody PaymentRequest request) {
         PaymentResponse response = paymentService.processPayment(request);
+        return ResponseEntity.ok(response);
+    }
+
+    // ENDPOINT PARA COMPAÑEROS (Verificar estado del pago)
+    @GetMapping("/verify/{token}")
+    @Operation(
+            summary = "Verificar Estado (Server-to-Server)",
+            description = "Endpoint seguro para que las tiendas comprueben si un pago se completó. Devuelve solo el estado y el error (si lo hay).",
+            security = @SecurityRequirement(name = "apiKeyAuth"),
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Devuelve el estado (COMPLETED, FAILED...)"),
+                    @ApiResponse(responseCode = "403", description = "API Key incorrecta")
+            }
+    )
+    public ResponseEntity<PaymentStatusResponse> verifyPayment(
+            @PathVariable String token,
+            @RequestHeader("X-API-KEY") String apiKeySecret) {
+
+        // Llamamos al servicio (que nos da la Transacción completa tras verificar seguridad)
+        Transaction tx = paymentService.verifyPayment(token, apiKeySecret);
+
+        // Mapeamos a un DTO seguro (Solo lo que interesa)
+        PaymentStatusResponse response = new PaymentStatusResponse();
+        response.setStatus(tx.getStatus().toString());
+        response.setFailureReason(tx.getFailureReason());
+
         return ResponseEntity.ok(response);
     }
 }
