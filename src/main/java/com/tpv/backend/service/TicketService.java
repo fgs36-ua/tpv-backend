@@ -10,10 +10,11 @@ import com.tpv.backend.repository.TicketRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;      // <--- FALTABA ESTO
-import java.util.Optional;  // <--- FALTABA ESTO
-
+import java.util.List;
+import java.util.Optional;
 @Service
 public class TicketService {
 
@@ -24,7 +25,7 @@ public class TicketService {
     @Autowired
     private TechnicianRepository technicianRepository;
 
-    // --- CREAR TICKET (Con seguridad) ---
+    // Crear ticket
     public Ticket createTicket(TicketRequest request) {
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
@@ -49,33 +50,33 @@ public class TicketService {
         return ticketRepository.save(ticket);
     }
 
-    // --- NUEVO: LISTAR "MIS TICKETS" ---
-    public List<Ticket> getMyTickets() {
+    // Listar tickets
+    public Page<Ticket> getMyTickets(Pageable pageable) {
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        // A. ¿Es un Técnico?
+        // Tecnico
         Optional<Technician> tech = technicianRepository.findByEmail(emailLogueado);
         if (tech.isPresent()) {
-            return ticketRepository.findByTechnicianId(tech.get().getId());
+            return ticketRepository.findByTechnicianId(tech.get().getId(), pageable);
         }
 
-        // B. ¿Es un Comercio?
+        // Comercio
         Optional<Merchant> merchant = merchantRepository.findByContactEmail(emailLogueado);
         if (merchant.isPresent()) {
-            return ticketRepository.findByMerchantId(merchant.get().getId());
+            return ticketRepository.findByMerchantId(merchant.get().getId(), pageable);
         }
 
         throw new RuntimeException("Usuario no reconocido");
     }
 
-    // --- NUEVO: DELEGAR TICKET ---
+    // Delegar ticket
     public Ticket reassignTicket(Long ticketId, Integer newTechnicianId) {
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
-        // Seguridad: Solo el técnico asignado puede delegar
+        // Solo el técnico asignado puede delegar
         boolean esElAsignado = ticket.getTechnician() != null && ticket.getTechnician().getEmail().equals(emailLogueado);
 
         if (!esElAsignado) {
@@ -90,13 +91,13 @@ public class TicketService {
     }
 
     public Ticket updateStatus(Long ticketId, String newStatusStr) {
-        // 1. Obtener usuario logueado
+        // Obtener usuario logueado
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
-        // 2. Seguridad: Solo el técnico asignado (o Admin) puede cambiar estados
+        // Solo el técnico asignado (o Admin) puede cambiar estados
         boolean esAdmin = SecurityContextHolder.getContext().getAuthentication()
                 .getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
@@ -107,7 +108,7 @@ public class TicketService {
             throw new RuntimeException("No tienes permiso para gestionar este ticket.");
         }
 
-        // 3. Cambiar estado
+        // Cambiar estado
         try {
             Ticket.TicketStatus status = Ticket.TicketStatus.valueOf(newStatusStr.toUpperCase());
             ticket.setStatus(status);

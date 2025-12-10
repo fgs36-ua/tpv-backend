@@ -4,7 +4,12 @@ import com.tpv.backend.entity.Transaction;
 import com.tpv.backend.service.TransactionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,10 +24,12 @@ public class TransactionController {
     private TransactionService transactionService;
 
     @GetMapping
-    @Operation(summary = "Listar movimientos", description = "Obtiene todas las transacciones de un comercio (pasando su merchantId)")
-    public ResponseEntity<List<Transaction>> getTransactions(@RequestParam Integer merchantId) {
-        List<Transaction> transactions = transactionService.getTransactionsByMerchant(merchantId);
-        return ResponseEntity.ok(transactions);
+    @Operation(summary = "Listar movimientos", description = "Obtiene las transacciones paginadas. Params: page=0, size=10, sort=createdAt,desc")
+    public ResponseEntity<Page<Transaction>> getTransactions(
+            @RequestParam Integer merchantId,
+            @ParameterObject @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        return ResponseEntity.ok(transactionService.getTransactionsByMerchant(merchantId, pageable));
     }
 
     @GetMapping("/{id}")

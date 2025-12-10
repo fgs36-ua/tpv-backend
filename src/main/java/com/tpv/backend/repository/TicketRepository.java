@@ -1,13 +1,14 @@
 package com.tpv.backend.repository;
 
 import com.tpv.backend.entity.Ticket;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
 
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
     // Ver tickets de un comercio
-    List<Ticket> findByMerchantId(Integer merchantId);
+    Page<Ticket> findByMerchantId(Integer merchantId, Pageable pageable);
 
     // Ver tickets asignados a un técnico
-    List<Ticket> findByTechnicianId(Integer technicianId);
+    Page<Ticket> findByTechnicianId(Integer technicianId, Pageable pageable);
 }
