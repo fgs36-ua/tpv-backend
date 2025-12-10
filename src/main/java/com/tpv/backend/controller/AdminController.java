@@ -168,6 +168,7 @@ public class AdminController {
         tech.setFullName(techDetails.getFullName());
         tech.setEmail(techDetails.getEmail());
         tech.setAvailable(techDetails.isAvailable());
+        tech.setActive(techDetails.isActive());
 
         if (techDetails.getRole() != null) {
             tech.setRole(techDetails.getRole());
