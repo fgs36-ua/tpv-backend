@@ -97,10 +97,17 @@ public class PaymentService {
 
     // Método auxiliar para que el Frontend recupere el importe antes de pagar
     public Transaction getTransactionByToken(String token) {
-        return transactionRepository.findAll().stream()
+        Transaction tx = transactionRepository.findAll().stream()
                 .filter(t -> t.getToken().equals(token))
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Token inválido"));
+
+        // Si la transacción ya no está pendiente, no mostramos detalles públicamente
+        if (tx.getStatus() != Transaction.TransactionStatus.PENDING) {
+            throw new RuntimeException("Esta sesión de pago ya ha expirado o ha sido completada.");
+        }
+
+        return tx;
     }
 
     // Las tiendas llaman aquí para preguntar: "¿El token X está pagado?"
