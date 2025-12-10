@@ -2,6 +2,10 @@ package com.tpv.backend.controller;
 
 import com.tpv.backend.dto.TechnicianUpdateRequest;
 import com.tpv.backend.entity.Technician;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
@@ -25,10 +29,10 @@ public class TechnicianController {
     private TechnicianRepository technicianRepository;
 
     @GetMapping
-    @Operation(summary = "Listar Compañeros Activos", description = "Devuelve una lista de técnicos activos.")
-    public ResponseEntity<List<Technician>> getActiveTechnicians() {
-        // Solo devolvemos los que NO han sido borrados/despedidos
-        return ResponseEntity.ok(technicianRepository.findByActiveTrue());
+    @Operation(summary = "Listar Compañeros Activos", description = "Devuelve técnicos activos para delegar tickets.")
+    public ResponseEntity<Page<Technician>> getActiveTechnicians(
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(technicianRepository.findByActiveTrue(pageable));
     }
 
     @GetMapping("/me")
