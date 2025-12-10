@@ -6,7 +6,12 @@ import com.tpv.backend.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,14 +32,15 @@ public class TicketController {
         return ResponseEntity.ok(ticket);
     }
 
-    // --- NUEVO: Listar Mis Tickets ---
+    // Listar mis tickets
     @GetMapping("/me")
-    @Operation(summary = "Mis Tickets", description = "Devuelve los tickets del usuario logueado (sea Comercio o Técnico).")
-    public ResponseEntity<List<Ticket>> getMyTickets() {
-        return ResponseEntity.ok(ticketService.getMyTickets());
+    @Operation(summary = "Mis Tickets", description = "Devuelve los tickets paginados. Por defecto ordenados por fecha de actualización.")
+    public ResponseEntity<Page<Ticket>> getMyTickets(
+            @ParameterObject @PageableDefault(size = 10, sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(ticketService.getMyTickets(pageable));
     }
 
-    // --- NUEVO: Delegar Ticket ---
+    // Delegar ticket a otro técnico
     @PutMapping("/{id}/assign/{technicianId}")
     @Operation(summary = "Delegar Ticket", description = "Un técnico pasa su ticket a otro compañero.")
     public ResponseEntity<Ticket> delegateTicket(@PathVariable Long id, @PathVariable Integer technicianId) {
