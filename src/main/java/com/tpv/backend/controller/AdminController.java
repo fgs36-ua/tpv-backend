@@ -10,8 +10,12 @@ import com.tpv.backend.service.EmailService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -44,13 +48,15 @@ public class AdminController {
     // GESTIÓN DE COMERCIOS
 
     @GetMapping("/merchants")
-    @Operation(summary = "Listar Comercios", description = "Ver todas las empresas para validar las pendientes.")
-    public ResponseEntity<List<Merchant>> getAllMerchants() {
-        List<Merchant> merchants = merchantRepository.findAll();
+    @Operation(summary = "Listar Comercios", description = "Ver todas las empresas paginadas.")
+    public ResponseEntity<Page<Merchant>> getAllMerchants(
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
 
-        merchants.forEach(m -> m.setApiKeySecret("sk_********************************"));
+        Page<Merchant> page = merchantRepository.findAll(pageable);
 
-        return ResponseEntity.ok(merchants);
+        page.forEach(m -> m.setApiKeySecret("sk_********************************"));
+
+        return ResponseEntity.ok(page);
     }
 
     // VALIDAR COMERCIO CON EMAIL
@@ -94,8 +100,9 @@ public class AdminController {
 
     @GetMapping("/technicians")
     @Operation(summary = "Listar Equipo Técnico", description = "Ver todos los empleados.")
-    public ResponseEntity<List<Technician>> getAllTechnicians() {
-        return ResponseEntity.ok(technicianRepository.findAll());
+    public ResponseEntity<Page<Technician>> getAllTechnicians(
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(technicianRepository.findAll(pageable));
     }
 
     @PostMapping("/technicians")
