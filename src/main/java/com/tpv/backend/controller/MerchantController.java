@@ -22,13 +22,12 @@ public class MerchantController {
     @GetMapping("/me")
     @Operation(summary = "Mi Perfil", description = "Devuelve los datos del comercio. La API Key secreta estará oculta por seguridad.")
     public ResponseEntity<Merchant> getMyProfile() {
-        // 1. Identificar al usuario
+        // Identificar al usuario
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Merchant merchant = merchantRepository.findByContactEmail(email)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
-        // 2. ENMASCARAR LA CLAVE SECRETA (Seguridad: Show Once)
-        // Al modificar el objeto aquí, NO se guarda en la BD, solo se cambia en el JSON de respuesta.
+        // Enmascarar la API Key secreta
         merchant.setApiKeySecret("sk_********************************");
 
         return ResponseEntity.ok(merchant);
@@ -37,19 +36,18 @@ public class MerchantController {
     @PutMapping("/regenerate-keys")
     @Operation(summary = "Regenerar API Keys", description = "Genera nuevas credenciales y las muestra por única vez. Las antiguas dejarán de funcionar.")
     public ResponseEntity<Merchant> regenerateKeys() {
-        // 1. Identificar al usuario
+        // Identificar al usuario
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Merchant merchant = merchantRepository.findByContactEmail(email)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
-        // 2. Generar nuevas claves (rotación de credenciales)
-        merchant.setApiKeyPublic("pk_" + UUID.randomUUID().toString().substring(0, 8));
+        // Generar nueva clave (rotación de credenciales)
         merchant.setApiKeySecret("sk_" + UUID.randomUUID().toString());
 
-        // 3. Guardar en Base de Datos (Aquí sí actualizamos la BD)
+        // Guardar en Base de Datos
         Merchant savedMerchant = merchantRepository.save(merchant);
 
-        // 4. Devolver las nuevas claves VISIBLES (para que las copie ahora mismo)
+        // Devolver la nueva clave VISIBLE (para que la copie ahora mismo)
         return ResponseEntity.ok(savedMerchant);
     }
 }
