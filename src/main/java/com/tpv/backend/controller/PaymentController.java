@@ -23,7 +23,7 @@ public class PaymentController {
     // ENDPOINT PARA COMPAÑEROS (Server-to-Server)
     @PostMapping("/init")
     @Operation(
-            summary = "Iniciar Pago (Integración Externa)",
+            summary = "Iniciar Pago (Server-to-Server)",
             description = "Endpoint para que tiendas externas inicien un cobro. Requiere la cabecera 'X-API-KEY'.",
             security = @SecurityRequirement(name = "apiKeyAuth"),
             responses = {
