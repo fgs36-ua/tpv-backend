@@ -1,6 +1,7 @@
 package com.tpv.backend.controller;
 
 import com.tpv.backend.entity.Merchant;
+import com.tpv.backend.entity.Plan;
 import com.tpv.backend.repository.MerchantRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -84,5 +85,19 @@ public class MerchantController {
         updatedMerchant.setApiKeySecret("sk_********************************");
 
         return ResponseEntity.ok(updatedMerchant);
+    }
+
+    @GetMapping("/me/plan")
+    @Operation(summary = "Mi Plan de Suscripción", description = "Obtiene los detalles del plan actual del comercio (Precio, Límites, Nombre).")
+    public ResponseEntity<Plan> getMyPlan() {
+        // Identificar al usuario
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        // Buscar comercio
+        Merchant merchant = merchantRepository.findByContactEmail(email)
+                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
+
+        // Devolver solo el plan
+        return ResponseEntity.ok(merchant.getPlan());
     }
 }
