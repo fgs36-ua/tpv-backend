@@ -68,7 +68,7 @@ import org.springframework.context.annotation.Configuration;
                         ```
                         
                         ### 2. Ejemplo: Recibir Retorno y Verificar
-                        El usuario volverá a tu `callbackUrl` con parámetros (`?token=...&ref=...`). Captura el token y verifícalo:
+                        El usuario volverá a tu `callbackUrl` con parámetros (`?token=...&status=...`). Captura el token y verifícalo (no confies en el parametro status directamente):
                         ```java
                         String token = request.getParameter("token"); // Obtener de la URL
                         
