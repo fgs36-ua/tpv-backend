@@ -30,7 +30,7 @@ public class TechnicianController {
     @Operation(summary = "Listar Compañeros Activos", description = "Devuelve técnicos activos para delegar tickets.")
     public ResponseEntity<Page<Technician>> getActiveTechnicians(
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(technicianRepository.findByActiveTrue(pageable));
+        return ResponseEntity.ok(technicianRepository.findByRoleAndActiveTrue(Technician.TechnicianRole.SUPPORT, pageable));
     }
 
     @GetMapping("/me")
