@@ -14,5 +14,5 @@ public interface TechnicianRepository extends JpaRepository<Technician, Integer>
 
     List<Technician> findByRole(Technician.TechnicianRole role);
 
-    Page<Technician> findByActiveTrue(Pageable pageable);
+    Page<Technician> findByRoleAndActiveTrue(Technician.TechnicianRole role, Pageable pageable);
 }
