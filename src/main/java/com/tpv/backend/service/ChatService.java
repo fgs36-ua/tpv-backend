@@ -1,8 +1,10 @@
 package com.tpv.backend.service;
 
 import com.tpv.backend.dto.MessageRequest;
+import com.tpv.backend.entity.Technician;
 import com.tpv.backend.entity.Ticket;
 import com.tpv.backend.entity.TicketMessage;
+import com.tpv.backend.repository.TechnicianRepository;
 import com.tpv.backend.repository.TicketMessageRepository;
 import com.tpv.backend.repository.TicketRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ChatService {
@@ -19,57 +22,70 @@ public class ChatService {
     private TicketMessageRepository messageRepository;
     @Autowired
     private TicketRepository ticketRepository;
+    @Autowired
+    private TechnicianRepository technicianRepository;
 
-    // --- Enviar mensaje (Con seguridad y auto-detección de remitente) ---
+    // Enviar mensaje
     public TicketMessage sendMessage(MessageRequest request) {
         Ticket ticket = ticketRepository.findById(request.getTicketId())
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
-        // 1. SEGURIDAD: Validamos que quien llama tiene derecho a tocar este ticket
-        String emailLogueado = validarAcceso(ticket);
+        String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         TicketMessage message = new TicketMessage();
         message.setTicket(ticket);
         message.setMessageBody(request.getContent());
 
-        // 2. AUTO-DETECTAR REMITENTE (Evita suplantación)
-        // Ignoramos el JSON y miramos quién es el usuario realmente
-        if (ticket.getMerchant().getContactEmail().equals(emailLogueado)) {
-            message.setSenderType(TicketMessage.SenderType.MERCHANT);
-        } else {
-            // Si no es el comercio, asumimos que es el técnico (ya pasó la validación de acceso)
+        Optional<Technician> techOpt = technicianRepository.findByEmail(emailLogueado);
+
+        if (techOpt.isPresent()) {
+            // Es un técnico
+            Technician tech = techOpt.get();
+
+            if (ticket.getTechnician() != null && !ticket.getTechnician().getId().equals(tech.getId())) {
+                throw new RuntimeException("ACCESO DENEGADO: Este ticket está asignado a " +
+                        ticket.getTechnician().getFullName() + ". Debes delegarlo a tu nombre para poder responder.");
+            }
+
             message.setSenderType(TicketMessage.SenderType.TECHNICIAN);
+            message.setAuthorTechnician(tech);
+
+        } else {
+            // Es un comercio
+            if (!ticket.getMerchant().getContactEmail().equals(emailLogueado)) {
+                throw new RuntimeException("ACCESO DENEGADO: No tienes permiso para escribir en este ticket.");
+            }
+            message.setSenderType(TicketMessage.SenderType.MERCHANT);
         }
 
         return messageRepository.save(message);
     }
 
-    // --- Leer historial (Con seguridad) ---
+    // Leer historial
     public List<TicketMessage> getChatHistory(Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
-        // 1. SEGURIDAD: Si no es tuyo, no lo ves
+        // Si no es tuyo, no lo ves
         validarAcceso(ticket);
 
         return messageRepository.findByTicketIdOrderByCreatedAtAsc(ticketId);
     }
 
-    // --- MÉTODO PRIVADO DE VALIDACIÓN ---
     // Devuelve el email del usuario si tiene permiso, o lanza excepción si no.
     private String validarAcceso(Ticket ticket) {
         // Obtenemos el usuario del Token JWT (gracias a JwtFilter)
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String emailUsuario = auth.getName(); // El JwtFilter puso aquí el email
 
-        // Roles especiales: Si es ADMIN dejamos pasar siempre (opcional)
+        // Roles especiales: Si es ADMIN dejamos pasar siempre
         boolean esAdmin = auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
-        // Regla 1: Es el Comercio dueño del ticket?
+        // Es el Comercio dueño del ticket?
         boolean esDueño = ticket.getMerchant().getContactEmail().equals(emailUsuario);
 
-        // Regla 2: Es el Técnico asignado?
+        // Es el Técnico asignado?
         boolean esTecnicoAsignado = ticket.getTechnician() != null &&
                 ticket.getTechnician().getEmail().equals(emailUsuario);
 

@@ -1,5 +1,6 @@
 package com.tpv.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
@@ -15,9 +16,14 @@ public class TicketMessage {
 
     @ManyToOne
     @JoinColumn(name = "ticket_id", nullable = false)
+    @JsonIgnoreProperties({"messages", "merchant", "technician"})
     private Ticket ticket;
 
-    // ¿Quién escribe?
+    @ManyToOne
+    @JoinColumn(name = "author_technician_id")
+    @JsonIgnoreProperties({"passwordHash", "tickets", "role", "available", "active", "createdAt"})
+    private Technician authorTechnician;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "sender_type", nullable = false)
     private SenderType senderType;
