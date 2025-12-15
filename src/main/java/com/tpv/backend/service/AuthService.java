@@ -11,6 +11,8 @@ import com.tpv.backend.repository.PasswordResetTokenRepository;
 import com.tpv.backend.repository.PlanRepository;
 import com.tpv.backend.repository.TechnicianRepository;
 import io.jsonwebtoken.Jwts;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +27,8 @@ import java.util.UUID;
 
 @Service
 public class AuthService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
 
     @Autowired
     private MerchantRepository merchantRepository;
@@ -74,7 +78,7 @@ public class AuthService {
                 emailService.sendEmail(admin.getEmail(), subject, body);
             }
         } catch (Exception e) {
-            System.err.println("Error notificando al admin: " + e.getMessage());
+            logger.error("Error notificando al admin: {}", e.getMessage());
         }
 
         return savedMerchant;
@@ -166,11 +170,13 @@ public class AuthService {
         String encodedPass = passwordEncoder.encode(newPassword);
 
         if (resetToken.getUserType() == PasswordResetToken.UserType.TECHNICIAN) {
-            Technician tech = technicianRepository.findByEmail(resetToken.getEmail()).get();
+            Technician tech = technicianRepository.findByEmail(resetToken.getEmail())
+                    .orElseThrow(() -> new RuntimeException("Usuario técnico no encontrado"));
             tech.setPasswordHash(encodedPass);
             technicianRepository.save(tech);
         } else {
-            Merchant merch = merchantRepository.findByContactEmail(resetToken.getEmail()).get();
+            Merchant merch = merchantRepository.findByContactEmail(resetToken.getEmail())
+                    .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
             merch.setPasswordHash(encodedPass);
             merchantRepository.save(merch);
         }

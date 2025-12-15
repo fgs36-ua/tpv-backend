@@ -48,9 +48,7 @@ public class RefundService {
 
     public Refund processExternalRefund(String apiKeySecret, String token, BigDecimal amount) {
         // Buscar Transacción por Token
-        Transaction tx = transactionRepository.findAll().stream()
-                .filter(t -> t.getToken().equals(token))
-                .findFirst()
+        Transaction tx = transactionRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException("Transacción no encontrada o token inválido"));
 
         // Verificar que la API Key es del dueño de la transacción
