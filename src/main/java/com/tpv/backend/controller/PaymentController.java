@@ -20,7 +20,6 @@ public class PaymentController {
     @Autowired
     private PaymentService paymentService;
 
-    // ENDPOINT PARA COMPAÑEROS (Server-to-Server)
     @PostMapping("/init")
     @Operation(
             summary = "Iniciar Pago (Server-to-Server)",
@@ -39,14 +38,12 @@ public class PaymentController {
         return ResponseEntity.ok(response);
     }
 
-    // ENDPOINT PARA FRONTEND (Info del pago)
     @GetMapping("/check/{token}")
     @Operation(summary = "Verificar Token", description = "El frontend llama aquí para saber cuánto cobrar.")
     public ResponseEntity<Transaction> checkToken(@PathVariable String token) {
         return ResponseEntity.ok(paymentService.getTransactionByToken(token));
     }
 
-    // ENDPOINT PARA FRONTEND (Ejecutar cobro)
     @PostMapping("/pay")
     @Operation(summary = "Finalizar Pago", description = "Recibe token y tarjeta. Procesa el cobro.")
     public ResponseEntity<PaymentResponse> pay(@Valid @RequestBody PaymentRequest request) {
@@ -54,7 +51,6 @@ public class PaymentController {
         return ResponseEntity.ok(response);
     }
 
-    // ENDPOINT PARA COMPAÑEROS (Verificar estado del pago)
     @GetMapping("/verify/{token}")
     @Operation(
             summary = "Verificar Estado (Server-to-Server)",
@@ -69,10 +65,8 @@ public class PaymentController {
             @PathVariable String token,
             @RequestHeader("X-API-KEY") String apiKeySecret) {
 
-        // Llamamos al servicio (que nos da la Transacción completa tras verificar seguridad)
         Transaction tx = paymentService.verifyPayment(token, apiKeySecret);
 
-        // Mapeamos a un DTO seguro (Solo lo que interesa)
         PaymentStatusResponse response = new PaymentStatusResponse();
         response.setStatus(tx.getStatus().toString());
         response.setFailureReason(tx.getFailureReason());

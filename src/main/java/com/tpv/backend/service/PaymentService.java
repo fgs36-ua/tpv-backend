@@ -95,14 +95,10 @@ public class PaymentService {
         return response;
     }
 
-    // Método auxiliar para que el Frontend recupere el importe antes de pagar
     public Transaction getTransactionByToken(String token) {
-        Transaction tx = transactionRepository.findAll().stream()
-                .filter(t -> t.getToken().equals(token))
-                .findFirst()
+        Transaction tx = transactionRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException("Token inválido"));
 
-        // Si la transacción ya no está pendiente, no mostramos detalles públicamente
         if (tx.getStatus() != Transaction.TransactionStatus.PENDING) {
             throw new RuntimeException("Esta sesión de pago ya ha expirado o ha sido completada.");
         }
@@ -110,15 +106,10 @@ public class PaymentService {
         return tx;
     }
 
-    // Las tiendas llaman aquí para preguntar: "¿El token X está pagado?"
     public Transaction verifyPayment(String token, String apiKeySecret) {
-        // Buscar transacción
-        Transaction tx = transactionRepository.findAll().stream()
-                .filter(t -> t.getToken().equals(token))
-                .findFirst()
+        Transaction tx = transactionRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException("Transacción no encontrada"));
 
-        // Comprobar que quien pregunta es el dueño
         if (!tx.getMerchant().getApiKeySecret().equals(apiKeySecret)) {
             throw new RuntimeException("ACCESO DENEGADO: API Key incorrecta para esta transacción.");
         }
