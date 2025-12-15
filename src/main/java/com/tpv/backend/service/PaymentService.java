@@ -30,9 +30,7 @@ public class PaymentService {
     // FASE INICIAL (Server-to-Server)
     public PaymentInitResponse initiatePayment(String apiKeySecret, PaymentInitRequest request) {
         // Validar Comercio por API Key
-        Merchant merchant = merchantRepository.findAll().stream()
-                .filter(m -> apiKeySecret.equals(m.getApiKeySecret()))
-                .findFirst()
+        Merchant merchant = merchantRepository.findByApiKeySecret(apiKeySecret)
                 .orElseThrow(() -> new RuntimeException("API Key inválida o comercio no encontrado"));
 
         if (merchant.getStatus() != Merchant.MerchantStatus.ACTIVE) {
@@ -64,9 +62,7 @@ public class PaymentService {
         PaymentResponse response = new PaymentResponse();
 
         // Buscar la transacción por el TOKEN
-        Transaction tx = transactionRepository.findAll().stream()
-                .filter(t -> t.getToken().equals(request.getToken()))
-                .findFirst()
+        Transaction tx = transactionRepository.findByToken(request.getToken())
                 .orElseThrow(() -> new RuntimeException("Sesión de pago no válida o expirada"));
 
         if (tx.getStatus() != Transaction.TransactionStatus.PENDING) {
