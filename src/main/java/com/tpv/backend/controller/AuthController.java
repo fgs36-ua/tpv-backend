@@ -69,10 +69,8 @@ public class AuthController {
     @PutMapping("/change-password")
     @Operation(summary = "Cambiar Contraseña (Unificado)", description = "Sirve tanto para Comercios como para Técnicos. Requiere estar logueado.")
     public ResponseEntity<Map<String, String>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        // Obtener quién llama (extraído del Token JWT)
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        // Delegar al servicio unificado
         authService.changePassword(email, request.getOldPassword(), request.getNewPassword());
 
         return ResponseEntity.ok(Map.of("message", "Contraseña actualizada correctamente."));

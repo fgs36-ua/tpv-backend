@@ -48,11 +48,10 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // DEFINIR EL BEAN DE CONFIGURACIÓN CORS AQUÍ
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // En producción cambiaré "*" por el dominio del frontend
+        // TODO: Cambiar el * por el frontendUrl
         configuration.setAllowedOriginPatterns(List.of("*"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-API-KEY"));

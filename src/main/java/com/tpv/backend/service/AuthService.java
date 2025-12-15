@@ -74,7 +74,6 @@ public class AuthService {
                 emailService.sendEmail(admin.getEmail(), subject, body);
             }
         } catch (Exception e) {
-            // Si falla el email del admin solo lo mostramos en consola.
             System.err.println("Error notificando al admin: " + e.getMessage());
         }
 
