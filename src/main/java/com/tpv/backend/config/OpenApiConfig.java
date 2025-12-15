@@ -43,7 +43,7 @@ import org.springframework.context.annotation.Configuration;
                         1. **Iniciar Pago (Backend):** Tu servidor llama a `POST /api/v1/payments/init` enviando el importe y la URL de retorno (`callbackUrl`).
                         2. **Redirección:** Recibirás un `paymentUrl` y un `token`. Redirige el navegador de tu cliente a esa URL.
                         3. **Procesamiento:** El cliente introduce su tarjeta en nuestra pasarela segura.
-                        4. **Retorno:** Al terminar, redirigimos al cliente a tu `callbackUrl` añadiendo los parámetros `?token=...` y `?ref=...`.
+                        4. **Retorno:** Al terminar, redirigimos al cliente a tu `callbackUrl` añadiendo los parámetros `?token=...` y `?status=...`.
                         5. **Verificación (Backend):** **¡IMPORTANTE!** Tu servidor debe capturar el token de la URL y llamar a `GET /api/v1/payments/verify/{token}` (con tu API Key) para confirmar que el pago es válido antes de entregar el pedido.
                         
                         ### 1. Ejemplo: Iniciar Pago y Redirigir

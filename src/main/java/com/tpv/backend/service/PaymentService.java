@@ -54,7 +54,7 @@ public class PaymentService {
         PaymentInitResponse response = new PaymentInitResponse();
         response.setToken(tx.getToken());
         // Url del frontend donde el cliente hará el pago
-        response.setPaymentUrl(frontendUrl + "/pay?token=" + tx.getToken());
+        response.setPaymentUrl(frontendUrl + "/checkout?token=" + tx.getToken());
 
         return response;
     }
