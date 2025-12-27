@@ -12,7 +12,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 
 @Service
@@ -62,19 +63,18 @@ public class ChatService {
     }
 
     // Leer historial
-    public List<TicketMessage> getChatHistory(Long ticketId) {
+    public Page<TicketMessage> getChatHistory(Long ticketId, Pageable pageable) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
 
-        // Si no es tuyo, no lo ves
         validarAcceso(ticket);
 
-        return messageRepository.findByTicketIdOrderByCreatedAtAsc(ticketId);
+        return messageRepository.findByTicketId(ticketId, pageable);
     }
 
     // Devuelve el email del usuario si tiene permiso, o lanza excepción si no.
     private String validarAcceso(Ticket ticket) {
-        // Obtenemos el usuario del Token JWT (gracias a JwtFilter)
+        // Obtenemos el usuario del Token JWT
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String emailUsuario = auth.getName(); // El JwtFilter puso aquí el email
 

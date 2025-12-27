@@ -1,5 +1,6 @@
 package com.tpv.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -16,7 +17,7 @@ public class TicketMessage {
 
     @ManyToOne
     @JoinColumn(name = "ticket_id", nullable = false)
-    @JsonIgnoreProperties({"messages", "merchant", "technician"})
+    @JsonIgnore
     private Ticket ticket;
 
     @ManyToOne
