@@ -6,7 +6,12 @@ import com.tpv.backend.service.ChatService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,9 +33,13 @@ public class ChatController {
     }
 
     @GetMapping("/{ticketId}")
-    @Operation(summary = "Leer conversación", description = "Obtiene todos los mensajes de un ticket ordenados cronológicamente.")
-    public ResponseEntity<List<TicketMessage>> getChat(@PathVariable Long ticketId) {
-        List<TicketMessage> chat = chatService.getChatHistory(ticketId);
-        return ResponseEntity.ok(chat);
+    @Operation(summary = "Ver historial (Paginado)", description = "Obtiene los mensajes paginados. Default: Más antiguos primero.")
+    public ResponseEntity<Page<TicketMessage>> getHistory(
+            @PathVariable Long ticketId,
+            @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        // NOTA: Se invierte el orden para hacer un scroll infinito desde los mas nuevos hacia arriba
+
+        return ResponseEntity.ok(chatService.getChatHistory(ticketId, pageable));
     }
 }
