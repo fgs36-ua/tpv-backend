@@ -1,11 +1,14 @@
 package com.tpv.backend.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Data
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "technicians")
 public class Technician {
 
@@ -23,13 +26,16 @@ public class Technician {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     private TechnicianRole role = TechnicianRole.SUPPORT;
 
     // Para el Round Robin: si está false, no le asignamos tickets
+    @Builder.Default
     @Column(name = "is_available")
     private boolean isAvailable = true;
 
+    @Builder.Default
     @Column(name = "active")
     private boolean active = true;
 
