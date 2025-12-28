@@ -15,8 +15,6 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/v1/chat")
 @Tag(name = "Chat de Soporte", description = "Mensajería instantánea dentro de los tickets")
@@ -33,7 +31,7 @@ public class ChatController {
     }
 
     @GetMapping("/{ticketId}")
-    @Operation(summary = "Ver historial (Paginado)", description = "Obtiene los mensajes paginados. Default: Más antiguos primero.")
+    @Operation(summary = "Ver historial (Paginado)", description = "Obtiene los mensajes paginados. Default: Más nuevos primero.")
     public ResponseEntity<Page<TicketMessage>> getHistory(
             @PathVariable Long ticketId,
             @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
