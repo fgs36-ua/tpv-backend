@@ -1,12 +1,15 @@
 package com.tpv.backend.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 @Data
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "merchants")
 public class Merchant {
 
@@ -29,6 +32,7 @@ public class Merchant {
     @Column(name = "api_key_secret", unique = true)
     private String apiKeySecret;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     private MerchantStatus status = MerchantStatus.PENDING;
 
