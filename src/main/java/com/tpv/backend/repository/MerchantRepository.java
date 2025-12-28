@@ -7,4 +7,6 @@ import java.util.Optional;
 public interface MerchantRepository extends JpaRepository<Merchant, Integer> {
     Optional<Merchant> findByContactEmail(String email);
     Optional<Merchant> findByApiKeySecret(String apiKeySecret);
+
+    long countByStatus(Merchant.MerchantStatus status);
 }
