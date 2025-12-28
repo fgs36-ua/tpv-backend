@@ -1,18 +1,16 @@
 package com.tpv.backend.controller;
 
+import com.tpv.backend.dto.MerchantUpdateRequest;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Plan;
-import com.tpv.backend.repository.MerchantRepository;
+import com.tpv.backend.service.MerchantService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-import com.tpv.backend.dto.MerchantUpdateRequest;
-import jakarta.validation.Valid;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/merchants")
@@ -20,15 +18,14 @@ import java.util.UUID;
 public class MerchantController {
 
     @Autowired
-    private MerchantRepository merchantRepository;
+    private MerchantService merchantService;
 
     @GetMapping("/me")
     @Operation(summary = "Mi Perfil", description = "Devuelve los datos del comercio. La API Key secreta estará oculta por seguridad.")
     public ResponseEntity<Merchant> getMyProfile() {
-        // Identificar al usuario
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Merchant merchant = merchantRepository.findByContactEmail(email)
-                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
+
+        Merchant merchant = merchantService.getMerchantByEmail(email);
 
         // Enmascarar la API Key secreta
         merchant.setApiKeySecret("sk_********************************");
@@ -39,45 +36,18 @@ public class MerchantController {
     @PutMapping("/regenerate-keys")
     @Operation(summary = "Regenerar API Keys", description = "Genera nuevas credenciales y las muestra por única vez. Las antiguas dejarán de funcionar.")
     public ResponseEntity<Merchant> regenerateKeys() {
-        // Identificar al usuario
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Merchant merchant = merchantRepository.findByContactEmail(email)
-                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
-        // Generar nueva clave (rotación de credenciales)
-        merchant.setApiKeySecret("sk_" + UUID.randomUUID().toString());
-
-        // Guardar en Base de Datos
-        Merchant savedMerchant = merchantRepository.save(merchant);
-
-        // Devolver la nueva clave VISIBLE (para que la copie ahora mismo)
-        return ResponseEntity.ok(savedMerchant);
+        return ResponseEntity.ok(merchantService.regenerateKeys(email));
     }
 
     @PutMapping("/me")
     @Operation(summary = "Editar Mis Datos", description = "Permite al comercio modificar su información básica (Nombre, Email, Teléfono).")
     public ResponseEntity<Merchant> updateMyProfile(@Valid @RequestBody MerchantUpdateRequest request) {
-        // Identificar al usuario logueado
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        Merchant merchant = merchantRepository.findByContactEmail(emailLogueado)
-                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
+        Merchant updatedMerchant = merchantService.updateMyProfile(emailLogueado, request);
 
-        // Validación extra: Si cambia el email, verificar que no esté cogido
-        if (!merchant.getContactEmail().equals(request.getContactEmail()) &&
-                merchantRepository.findByContactEmail(request.getContactEmail()).isPresent()) {
-            throw new RuntimeException("Ese email ya está registrado por otro usuario.");
-        }
-
-        // Actualizar datos
-        merchant.setFiscalName(request.getFiscalName());
-        merchant.setContactEmail(request.getContactEmail());
-        merchant.setPhone(request.getPhone());
-
-        // Guardar
-        Merchant updatedMerchant = merchantRepository.save(merchant);
-
-        // Seguridad: Ocultar clave secreta en la respuesta
         updatedMerchant.setApiKeySecret("sk_********************************");
 
         return ResponseEntity.ok(updatedMerchant);
@@ -86,14 +56,7 @@ public class MerchantController {
     @GetMapping("/me/plan")
     @Operation(summary = "Mi Plan de Suscripción", description = "Obtiene los detalles del plan actual del comercio (Precio, Límites, Nombre).")
     public ResponseEntity<Plan> getMyPlan() {
-        // Identificar al usuario
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-
-        // Buscar comercio
-        Merchant merchant = merchantRepository.findByContactEmail(email)
-                .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
-
-        // Devolver solo el plan
-        return ResponseEntity.ok(merchant.getPlan());
+        return ResponseEntity.ok(merchantService.getMerchantPlan(email));
     }
 }
