@@ -97,6 +97,11 @@ public class MerchantService {
         Merchant merchant = merchantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
+        if (!merchant.getContactEmail().equals(datosNuevos.getContactEmail()) &&
+                merchantRepository.findByContactEmail(datosNuevos.getContactEmail()).isPresent()) {
+            throw new RuntimeException("El email '" + datosNuevos.getContactEmail() + "' ya está en uso por otro comercio.");
+        }
+
         merchant.setFiscalName(datosNuevos.getFiscalName());
         merchant.setContactEmail(datosNuevos.getContactEmail());
         merchant.setPhone(datosNuevos.getPhone());
@@ -109,7 +114,6 @@ public class MerchantService {
     }
 
     public long countPendingMerchants() {
-        return merchantRepository.findAll().stream()
-                .filter(m -> m.getStatus() == Merchant.MerchantStatus.PENDING).count();
+        return merchantRepository.countByStatus(Merchant.MerchantStatus.PENDING);
     }
 }

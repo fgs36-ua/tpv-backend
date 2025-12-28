@@ -9,8 +9,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 public class TechnicianService {
 
@@ -49,6 +47,9 @@ public class TechnicianService {
     }
 
     public Technician createTechnician(Technician tech) {
+        if (technicianRepository.findByEmail(tech.getEmail()).isPresent()) {
+            throw new RuntimeException("El email '" + tech.getEmail() + "' ya está registrado por otro técnico.");
+        }
         if (tech.getRole() == null) {
             tech.setRole(Technician.TechnicianRole.SUPPORT);
         }
@@ -68,6 +69,13 @@ public class TechnicianService {
     public Technician updateTechnicianByAdmin(Integer id, Technician techDetails) {
         Technician tech = technicianRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
+
+        if (techDetails.getEmail() != null &&
+                !tech.getEmail().equals(techDetails.getEmail()) &&
+                technicianRepository.findByEmail(techDetails.getEmail()).isPresent()) {
+
+            throw new RuntimeException("El email '" + techDetails.getEmail() + "' ya está registrado por otro técnico.");
+        }
 
         tech.setFullName(techDetails.getFullName());
         tech.setEmail(techDetails.getEmail());
