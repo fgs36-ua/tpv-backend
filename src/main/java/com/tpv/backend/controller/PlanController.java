@@ -1,7 +1,7 @@
 package com.tpv.backend.controller;
 
 import com.tpv.backend.entity.Plan;
-import com.tpv.backend.repository.PlanRepository;
+import com.tpv.backend.service.PlanService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,11 +18,11 @@ import java.util.List;
 public class PlanController {
 
     @Autowired
-    private PlanRepository planRepository;
+    private PlanService planService;
 
     @GetMapping
     @Operation(summary = "Listar Planes", description = "Devuelve todos los planes de precios disponibles.")
     public ResponseEntity<List<Plan>> getAllPlans() {
-        return ResponseEntity.ok(planRepository.findAll());
+        return ResponseEntity.ok(planService.getAllPlans());
     }
 }
