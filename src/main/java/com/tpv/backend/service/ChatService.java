@@ -33,9 +33,9 @@ public class ChatService {
 
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        TicketMessage message = new TicketMessage();
-        message.setTicket(ticket);
-        message.setMessageBody(request.getContent());
+        TicketMessage.TicketMessageBuilder messageBuilder = TicketMessage.builder()
+                .ticket(ticket)
+                .messageBody(request.getContent());
 
         Optional<Technician> techOpt = technicianRepository.findByEmail(emailLogueado);
 
@@ -48,18 +48,18 @@ public class ChatService {
                         ticket.getTechnician().getFullName() + ". Debes delegarlo a tu nombre para poder responder.");
             }
 
-            message.setSenderType(TicketMessage.SenderType.TECHNICIAN);
-            message.setAuthorTechnician(tech);
+            messageBuilder.senderType(TicketMessage.SenderType.TECHNICIAN);
+            messageBuilder.authorTechnician(tech);
 
         } else {
             // Es un comercio
             if (!ticket.getMerchant().getContactEmail().equals(emailLogueado)) {
                 throw new RuntimeException("ACCESO DENEGADO: No tienes permiso para escribir en este ticket.");
             }
-            message.setSenderType(TicketMessage.SenderType.MERCHANT);
+            messageBuilder.senderType(TicketMessage.SenderType.MERCHANT);
         }
 
-        return messageRepository.save(message);
+        return messageRepository.save(messageBuilder.build());
     }
 
     // Leer historial

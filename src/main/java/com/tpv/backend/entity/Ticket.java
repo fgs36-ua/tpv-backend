@@ -2,11 +2,14 @@ package com.tpv.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import java.time.LocalDateTime;
 
 @Data
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "tickets")
 public class Ticket {
 
@@ -29,6 +32,7 @@ public class Ticket {
 
     private String description;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     private TicketStatus status = TicketStatus.OPEN;
 

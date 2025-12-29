@@ -1,9 +1,12 @@
 package com.tpv.backend.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
+import lombok.*;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class LoginRequest {
     @Schema(description = "Email del comercio o técnico", example = "tienda@gmail.com")
     private String email;
