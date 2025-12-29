@@ -32,11 +32,11 @@ public class TicketService {
         Merchant merchant = merchantRepository.findByContactEmail(emailLogueado)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado o token inválido"));
 
-        Ticket ticket = new Ticket();
-        ticket.setMerchant(merchant);
-        ticket.setSubject(request.getSubject());
-        ticket.setDescription(request.getDescription());
-        ticket.setStatus(Ticket.TicketStatus.OPEN);
+        Ticket.TicketBuilder ticketBuilder = Ticket.builder()
+                .merchant(merchant)
+                .subject(request.getSubject())
+                .description(request.getDescription())
+                .status(Ticket.TicketStatus.OPEN);
 
         // Round Robin
         List<Technician> availableTechs = technicianRepository.findByRoleAndIsAvailableTrue(Technician.TechnicianRole.SUPPORT);
@@ -44,10 +44,10 @@ public class TicketService {
         if (!availableTechs.isEmpty()) {
             long totalTickets = ticketRepository.count();
             int index = (int) (totalTickets % availableTechs.size());
-            ticket.setTechnician(availableTechs.get(index));
+            ticketBuilder.technician(availableTechs.get(index));
         }
 
-        return ticketRepository.save(ticket);
+        return ticketRepository.save(ticketBuilder.build());
     }
 
     // Listar tickets
