@@ -72,7 +72,7 @@ public class MerchantService {
             Merchant.MerchantStatus newStatus = Merchant.MerchantStatus.valueOf(statusStr.toUpperCase());
             merchant.setStatus(newStatus);
 
-            // Enviar emails REFACTORIZADO
+            // Enviar emails
             if (newStatus == Merchant.MerchantStatus.ACTIVE) {
                 String loginUrl = frontendUrl + "/login";
 
