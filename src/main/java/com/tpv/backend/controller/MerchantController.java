@@ -28,8 +28,8 @@ public class MerchantController {
 
         Merchant merchant = merchantService.getMerchantByEmail(email);
 
-        // Enmascarar la API Key secreta
-        merchant.setApiKeySecret("sk_********************************");
+        // Pongo a null la apiKeySecret para que no se muestre en la respuesta
+        merchant.setApiKeySecret(null);
 
         return ResponseEntity.ok(merchant);
     }
@@ -49,7 +49,7 @@ public class MerchantController {
 
         Merchant updatedMerchant = merchantService.updateMyProfile(emailLogueado, request);
 
-        updatedMerchant.setApiKeySecret("sk_********************************");
+        updatedMerchant.setApiKeySecret(null);
 
         return ResponseEntity.ok(updatedMerchant);
     }
