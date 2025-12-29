@@ -35,10 +35,11 @@ public class RefundService {
         }
 
         // 3. Todo correcto, creamos el reembolso
-        Refund refund = new Refund();
-        refund.setTransaction(tx);
-        refund.setAmount(request.getAmount());
-        refund.setReason(request.getReason());
+        Refund refund = Refund.builder()
+                .transaction(tx)
+                .amount(request.getAmount())
+                .reason(request.getReason())
+                .build();
 
         tx.setStatus(Transaction.TransactionStatus.REFUNDED);
         transactionRepository.save(tx);
@@ -72,10 +73,11 @@ public class RefundService {
         }
 
         // Crear el reembolso
-        Refund refund = new Refund();
-        refund.setTransaction(tx);
-        refund.setAmount(amount);
-        refund.setReason("Reembolso vía API Externa"); // Razón automática
+        Refund refund = Refund.builder()
+                .transaction(tx)
+                .amount(amount)
+                .reason("Reembolso vía API Externa")
+                .build();
 
         // Actualizar estado de transacción si es devolución total
         if (alreadyRefunded.add(amount).compareTo(tx.getAmount()) == 0) {
