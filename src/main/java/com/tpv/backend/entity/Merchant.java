@@ -1,5 +1,6 @@
 package com.tpv.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -29,6 +30,7 @@ public class Merchant {
 
     private String phone;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @Column(name = "api_key_secret", unique = true)
     private String apiKeySecret;
 
