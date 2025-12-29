@@ -7,6 +7,7 @@ import com.tpv.backend.entity.TicketMessage;
 import com.tpv.backend.repository.TechnicianRepository;
 import com.tpv.backend.repository.TicketMessageRepository;
 import com.tpv.backend.repository.TicketRepository;
+import com.tpv.backend.utils.AppConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,7 +30,7 @@ public class ChatService {
     // Enviar mensaje
     public TicketMessage sendMessage(MessageRequest request) {
         Ticket ticket = ticketRepository.findById(request.getTicketId())
-                .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TICKET_NOT_FOUND));
 
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
@@ -65,7 +66,7 @@ public class ChatService {
     // Leer historial
     public Page<TicketMessage> getChatHistory(Long ticketId, Pageable pageable) {
         Ticket ticket = ticketRepository.findById(ticketId)
-                .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TICKET_NOT_FOUND));
 
         validarAcceso(ticket);
 
@@ -80,7 +81,7 @@ public class ChatService {
 
         // Roles especiales: Si es ADMIN dejamos pasar siempre
         boolean esAdmin = auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                .anyMatch(a -> a.getAuthority().equals(AppConstants.Security.ROLE_ADMIN));
 
         // Es el Comercio dueño del ticket?
         boolean esDueño = ticket.getMerchant().getContactEmail().equals(emailUsuario);
@@ -90,7 +91,7 @@ public class ChatService {
                 ticket.getTechnician().getEmail().equals(emailUsuario);
 
         if (!esDueño && !esTecnicoAsignado && !esAdmin) {
-            throw new RuntimeException("ACCESO DENEGADO: No tienes permiso para ver este ticket.");
+            throw new RuntimeException(AppConstants.ErrorMessages.TICKET_ACCESS_DENIED);
         }
 
         return emailUsuario;

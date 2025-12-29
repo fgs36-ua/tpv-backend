@@ -13,6 +13,7 @@ import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.PasswordResetTokenRepository;
 import com.tpv.backend.repository.PlanRepository;
 import com.tpv.backend.repository.TechnicianRepository;
+import com.tpv.backend.utils.AppConstants;
 import io.jsonwebtoken.Jwts;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -56,14 +57,14 @@ public class AuthService {
     // REGISTRO DE COMERCIO
     public Merchant registerMerchant(MerchantRegisterRequest request) {
         Plan defaultPlan = planRepository.findByName(Plan.PlanType.PREMIUM)
-                .orElseThrow(() -> new RuntimeException("Error crítico: El plan PREMIUM no existe."));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.PLAN_NOT_FOUND));
 
         Merchant merchant = Merchant.builder()
                 .fiscalName(request.getFiscalName())
                 .contactEmail(request.getContactEmail())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .phone(request.getPhone())
-                .apiKeySecret("sk_" + UUID.randomUUID().toString())
+                .apiKeySecret(AppConstants.Security.API_KEY_PREFIX + UUID.randomUUID().toString())
                 .status(Merchant.MerchantStatus.PENDING)
                 .plan(defaultPlan)
                 .build();
@@ -91,7 +92,7 @@ public class AuthService {
         Optional<Technician> tech = technicianRepository.findByEmail(request.getEmail());
         if (tech.isPresent()) {
             if (!tech.get().isActive()) {
-                throw new RuntimeException("Esta cuenta de técnico ha sido desactivada.");
+                throw new RuntimeException(AppConstants.ErrorMessages.ACCOUNT_DISABLED);
             }
             if (passwordEncoder.matches(request.getPassword(), tech.get().getPasswordHash())) {
                 return generateToken(tech.get().getId(), tech.get().getEmail(), tech.get().getRole().toString());
@@ -102,24 +103,24 @@ public class AuthService {
         Optional<Merchant> merch = merchantRepository.findByContactEmail(request.getEmail());
         if (merch.isPresent()) {
             if (merch.get().getStatus() != Merchant.MerchantStatus.ACTIVE) {
-                throw new RuntimeException("Tu cuenta está pendiente de activación o bloqueada. Revisa tu email.");
+                throw new RuntimeException(AppConstants.ErrorMessages.ACCOUNT_NOT_ACTIVE);
             }
             if (passwordEncoder.matches(request.getPassword(), merch.get().getPasswordHash())) {
-                return generateToken(merch.get().getId(), merch.get().getContactEmail(), "MERCHANT");
+                return generateToken(merch.get().getId(), merch.get().getContactEmail(), AppConstants.Security.ROLE_MERCHANT);
             }
         }
 
-        throw new RuntimeException("Credenciales inválidas");
+        throw new RuntimeException(AppConstants.ErrorMessages.CREDENTIALS_INVALID);
     }
 
     // GENERAR TOKEN
     private AuthResponse generateToken(Integer userId, String email, String role) {
         String token = Jwts.builder()
                 .subject(email)
-                .claim("userId", userId)
-                .claim("role", role)
+                .claim(AppConstants.Security.CLAIM_USER_ID, userId)
+                .claim(AppConstants.Security.CLAIM_ROLE, role)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))
+                .expiration(new Date(System.currentTimeMillis() + AppConstants.Security.JWT_EXPIRATION_MS))
                 .signWith(SECRET_KEY)
                 .compact();
 
@@ -154,7 +155,7 @@ public class AuthService {
         tokenRepository.save(tokenEntity);
 
         // Enviar Email
-        String link = frontendUrl + "/reset-password?token=" + tokenStr;
+        String link = frontendUrl + AppConstants.Business.PATH_RESET_PASSWORD + tokenStr;
         EmailMessage msg = emailComposer.buildPasswordRecovery(link);
         emailService.sendEmail(email, msg.getSubject(), msg.getBody());
     }
@@ -162,22 +163,22 @@ public class AuthService {
     // EJECUTAR CAMBIO
     public void resetPassword(String token, String newPassword) {
         PasswordResetToken resetToken = tokenRepository.findByToken(token)
-                .orElseThrow(() -> new RuntimeException("Token inválido"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TOKEN_INVALID));
 
         if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("El token ha caducado");
+            throw new RuntimeException(AppConstants.ErrorMessages.TOKEN_EXPIRED);
         }
 
         String encodedPass = passwordEncoder.encode(newPassword);
 
         if (resetToken.getUserType() == PasswordResetToken.UserType.TECHNICIAN) {
             Technician tech = technicianRepository.findByEmail(resetToken.getEmail())
-                    .orElseThrow(() -> new RuntimeException("Usuario técnico no encontrado"));
+                    .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.USER_NOT_FOUND));
             tech.setPasswordHash(encodedPass);
             technicianRepository.save(tech);
         } else {
             Merchant merch = merchantRepository.findByContactEmail(resetToken.getEmail())
-                    .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
+                    .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.MERCHANT_NOT_FOUND));
             merch.setPasswordHash(encodedPass);
             merchantRepository.save(merch);
         }
@@ -193,25 +194,21 @@ public class AuthService {
         if (techOpt.isPresent()) {
             Technician tech = techOpt.get();
             if (!passwordEncoder.matches(oldPassword, tech.getPasswordHash())) {
-                throw new RuntimeException("La contraseña actual es incorrecta.");
+                throw new RuntimeException(AppConstants.ErrorMessages.PASS_INCORRECT);
             }
             tech.setPasswordHash(passwordEncoder.encode(newPassword));
             technicianRepository.save(tech);
             return;
         }
 
-        // Si no, busco si es un Comercio
-        Optional<Merchant> merchOpt = merchantRepository.findByContactEmail(email);
-        if (merchOpt.isPresent()) {
-            Merchant merchant = merchOpt.get();
-            if (!passwordEncoder.matches(oldPassword, merchant.getPasswordHash())) {
-                throw new RuntimeException("La contraseña actual es incorrecta.");
-            }
-            merchant.setPasswordHash(passwordEncoder.encode(newPassword));
-            merchantRepository.save(merchant);
-            return;
-        }
+        // Si no, es Comercio
+        Merchant merch = merchantRepository.findByContactEmail(email)
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.USER_NOT_FOUND));
 
-        throw new RuntimeException("Usuario no encontrado.");
+        if (!passwordEncoder.matches(oldPassword, merch.getPasswordHash())) {
+            throw new RuntimeException(AppConstants.ErrorMessages.PASS_INCORRECT);
+        }
+        merch.setPasswordHash(passwordEncoder.encode(newPassword));
+        merchantRepository.save(merch);
     }
 }
