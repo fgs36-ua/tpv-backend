@@ -1,6 +1,8 @@
 package com.tpv.backend.service;
 
 import com.tpv.backend.dto.MerchantUpdateRequest;
+import com.tpv.backend.email.EmailComposer;
+import com.tpv.backend.email.EmailMessage;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Plan;
 import com.tpv.backend.repository.MerchantRepository;
@@ -20,6 +22,9 @@ public class MerchantService {
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private EmailComposer emailComposer;
 
     @Value("${frontend.url}")
     private String frontendUrl;
@@ -69,21 +74,15 @@ public class MerchantService {
 
             // Enviar emails
             if (newStatus == Merchant.MerchantStatus.ACTIVE) {
-                String asunto = "¡Bienvenido a TPV! Tu cuenta ha sido activada";
-                String cuerpo = "Hola " + merchant.getFiscalName() + ",\n\n" +
-                        "El administrador ha validado tu documentación.\n" +
-                        "Ya puedes iniciar sesión en la plataforma para obtener tus API Keys y empezar a cobrar.\n\n" +
-                        "Accede aquí: " + frontendUrl + "/login";
+                String loginUrl = frontendUrl + "/login";
 
-                emailService.sendEmail(merchant.getContactEmail(), asunto, cuerpo);
+                EmailMessage msg = emailComposer.buildAccountActivated(merchant.getFiscalName(), loginUrl);
+                emailService.sendEmail(merchant.getContactEmail(), msg.getSubject(), msg.getBody());
 
             } else if (newStatus == Merchant.MerchantStatus.BLOCKED) {
-                String asunto = "AVISO: Cuenta Suspendida";
-                String cuerpo = "Hola,\n\n" +
-                        "Tu cuenta de comercio ha sido bloqueada por incumplir los términos de servicio.\n" +
-                        "Si crees que es un error, contacta con soporte.";
 
-                emailService.sendEmail(merchant.getContactEmail(), asunto, cuerpo);
+                EmailMessage msg = emailComposer.buildAccountBlocked();
+                emailService.sendEmail(merchant.getContactEmail(), msg.getSubject(), msg.getBody());
             }
 
         } catch (IllegalArgumentException e) {
