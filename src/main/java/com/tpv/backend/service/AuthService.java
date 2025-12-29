@@ -2,6 +2,8 @@ package com.tpv.backend.service;
 
 import com.tpv.backend.dto.AuthResponse;
 import com.tpv.backend.dto.LoginRequest;
+import com.tpv.backend.email.EmailComposer;
+import com.tpv.backend.email.EmailMessage;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.PasswordResetToken;
 import com.tpv.backend.entity.Plan;
@@ -43,6 +45,10 @@ public class AuthService {
     @Autowired
     private EmailService emailService;
 
+    // INYECCIÓN DEL COMPOSER
+    @Autowired
+    private EmailComposer emailComposer;
+
     @Value("${frontend.url}")
     private String frontendUrl;
 
@@ -65,17 +71,9 @@ public class AuthService {
             List<Technician> admins = technicianRepository.findByRole(Technician.TechnicianRole.ADMIN);
 
             for (Technician admin : admins) {
-                String subject = "Nuevo Registro: " + savedMerchant.getFiscalName();
-                String body = "Hola " + admin.getFullName() + ",\n\n" +
-                        "Se ha registrado un nuevo comercio en la plataforma:\n" +
-                        "----------------------------------------------------\n" +
-                        "Empresa: " + savedMerchant.getFiscalName() + "\n" +
-                        "Email: " + savedMerchant.getContactEmail() + "\n" +
-                        "Teléfono: " + savedMerchant.getPhone() + "\n" +
-                        "----------------------------------------------------\n\n" +
-                        "Entra al panel de administración para validarlo o bloquearlo.";
-
-                emailService.sendEmail(admin.getEmail(), subject, body);
+                // REFACTORIZADO: Usamos EmailComposer
+                EmailMessage msg = emailComposer.buildNewMerchantNotice(admin.getFullName(), savedMerchant);
+                emailService.sendEmail(admin.getEmail(), msg.getSubject(), msg.getBody());
             }
         } catch (Exception e) {
             logger.error("Error notificando al admin: {}", e.getMessage());
@@ -84,7 +82,7 @@ public class AuthService {
         return savedMerchant;
     }
 
-    // LOGIN UNIFICADO
+    // LOGIN UNIFICADO (MANTENIDO EXACTAMENTE IGUAL)
     public AuthResponse login(LoginRequest request) {
 
         // ¿Es Técnico?
@@ -112,7 +110,7 @@ public class AuthService {
         throw new RuntimeException("Credenciales inválidas");
     }
 
-    // GENERAR TOKEN
+    // GENERAR TOKEN (MANTENIDO EXACTAMENTE IGUAL)
     private AuthResponse generateToken(Integer userId, String email, String role) {
         String token = Jwts.builder()
                 .subject(email)
@@ -130,7 +128,7 @@ public class AuthService {
         return response;
     }
 
-    // SOLICITAR CAMBIO (Genera token y manda email)
+    // SOLICITAR CAMBIO (REFACTORIZADO SOLO EL EMAIL)
     public void forgotPassword(String email) {
         // Buscamos si existe en Técnicos o Comercios
         Optional<Technician> tech = technicianRepository.findByEmail(email);
@@ -152,13 +150,13 @@ public class AuthService {
 
         tokenRepository.save(tokenEntity);
 
-        // Enviar Email
+        // Enviar Email REFACTORIZADO
         String link = frontendUrl + "/reset-password?token=" + tokenStr;
-        String body = "Hola,\n\nHas solicitado restablecer tu contraseña.\nPincha aquí: " + link;
-        emailService.sendEmail(email, "Recuperación de Contraseña - TPV", body);
+        EmailMessage msg = emailComposer.buildPasswordRecovery(link);
+        emailService.sendEmail(email, msg.getSubject(), msg.getBody());
     }
 
-    // EJECUTAR CAMBIO (Recibe token y nueva pass)
+    // EJECUTAR CAMBIO (MANTENIDO EXACTAMENTE IGUAL)
     public void resetPassword(String token, String newPassword) {
         PasswordResetToken resetToken = tokenRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException("Token inválido"));
@@ -185,6 +183,7 @@ public class AuthService {
         tokenRepository.delete(resetToken);
     }
 
+    // CAMBIAR CONTRASEÑA (MANTENIDO EXACTAMENTE IGUAL)
     public void changePassword(String email, String oldPassword, String newPassword) {
         // Busco primero si es un Técnico
         Optional<Technician> techOpt = technicianRepository.findByEmail(email);
