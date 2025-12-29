@@ -4,6 +4,7 @@ import com.tpv.backend.dto.MerchantUpdateRequest;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Plan;
 import com.tpv.backend.service.MerchantService;
+import com.tpv.backend.utils.AppConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
