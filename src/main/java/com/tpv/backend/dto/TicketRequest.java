@@ -3,9 +3,12 @@ package com.tpv.backend.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
+import lombok.*;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class TicketRequest {
     @NotNull
     @Schema(description = "ID del comercio que abre el ticket", example = "1")

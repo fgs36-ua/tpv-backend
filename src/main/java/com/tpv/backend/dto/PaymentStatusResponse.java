@@ -1,9 +1,12 @@
 package com.tpv.backend.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
+import lombok.*;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class PaymentStatusResponse {
     @Schema(description = "Estado actual de la transacción", example = "COMPLETED")
     private String status;

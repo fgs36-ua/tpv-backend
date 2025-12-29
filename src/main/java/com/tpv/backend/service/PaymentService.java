@@ -38,28 +38,28 @@ public class PaymentService {
         }
 
         // Crear Transacción "Pendiente"
-        Transaction tx = new Transaction();
-        tx.setMerchant(merchant);
-        tx.setAmount(BigDecimal.valueOf(request.getAmount()));
-        tx.setCallbackUrl(request.getCallbackUrl());
-        tx.setExternalReference(request.getExternalReference());
-        tx.setToken(UUID.randomUUID().toString());
-        tx.setStatus(Transaction.TransactionStatus.PENDING);
+        Transaction tx = Transaction.builder()
+                .merchant(merchant)
+                .amount(BigDecimal.valueOf(request.getAmount()))
+                .callbackUrl(request.getCallbackUrl())
+                .externalReference(request.getExternalReference())
+                .token(UUID.randomUUID().toString())
+                .status(Transaction.TransactionStatus.PENDING)
+                .build();
 
         transactionRepository.save(tx);
 
         // Devolver la URL de tu Frontend
-        PaymentInitResponse response = new PaymentInitResponse();
-        response.setToken(tx.getToken());
-        // Url del frontend donde el cliente hará el pago
-        response.setPaymentUrl(frontendUrl + "/checkout?token=" + tx.getToken());
-
-        return response;
+        return PaymentInitResponse.builder()
+                .token(tx.getToken())
+                // Url del frontend donde el cliente hará el pago
+                .paymentUrl(frontendUrl + "/checkout?token=" + tx.getToken())
+                .build();
     }
 
     // FASE PAGO (Desde Frontend)
     public PaymentResponse processPayment(PaymentRequest request) {
-        PaymentResponse response = new PaymentResponse();
+        PaymentResponse.PaymentResponseBuilder responseBuilder = PaymentResponse.builder();
 
         // Buscar la transacción por el TOKEN
         Transaction tx = transactionRepository.findByToken(request.getToken())
@@ -77,18 +77,18 @@ public class PaymentService {
         if (randomChance < 4) {
             tx.setStatus(Transaction.TransactionStatus.FAILED);
             tx.setFailureReason(randomChance % 2 == 0 ? "Saldo insuficiente" : "Tarjeta caducada");
-            response.setSuccess(false);
-            response.setMessage("Error: " + tx.getFailureReason());
+            responseBuilder.success(false);
+            responseBuilder.message("Error: " + tx.getFailureReason());
         } else {
             tx.setStatus(Transaction.TransactionStatus.COMPLETED);
-            response.setSuccess(true);
-            response.setMessage("Pago Aceptado");
+            responseBuilder.success(true);
+            responseBuilder.message("Pago Aceptado");
         }
 
         transactionRepository.save(tx);
 
-        response.setTransactionId(tx.getId());
-        return response;
+        responseBuilder.transactionId(tx.getId());
+        return responseBuilder.build();
     }
 
     public Transaction getTransactionByToken(String token) {

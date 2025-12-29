@@ -2,6 +2,7 @@ package com.tpv.backend.service;
 
 import com.tpv.backend.dto.AuthResponse;
 import com.tpv.backend.dto.LoginRequest;
+import com.tpv.backend.dto.MerchantRegisterRequest;
 import com.tpv.backend.email.EmailComposer;
 import com.tpv.backend.email.EmailMessage;
 import com.tpv.backend.entity.Merchant;
@@ -53,15 +54,19 @@ public class AuthService {
     public static final SecretKey SECRET_KEY = Jwts.SIG.HS256.key().build();
 
     // REGISTRO DE COMERCIO
-    public Merchant registerMerchant(Merchant merchant) {
-        merchant.setApiKeySecret("sk_" + UUID.randomUUID().toString());
-        merchant.setStatus(Merchant.MerchantStatus.PENDING);
-
+    public Merchant registerMerchant(MerchantRegisterRequest request) {
         Plan defaultPlan = planRepository.findByName(Plan.PlanType.PREMIUM)
                 .orElseThrow(() -> new RuntimeException("Error crítico: El plan PREMIUM no existe."));
 
-        merchant.setPlan(defaultPlan);
-        merchant.setPasswordHash(passwordEncoder.encode(merchant.getPasswordHash()));
+        Merchant merchant = Merchant.builder()
+                .fiscalName(request.getFiscalName())
+                .contactEmail(request.getContactEmail())
+                .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .phone(request.getPhone())
+                .apiKeySecret("sk_" + UUID.randomUUID().toString())
+                .status(Merchant.MerchantStatus.PENDING)
+                .plan(defaultPlan)
+                .build();
 
         Merchant savedMerchant = merchantRepository.save(merchant);
 
@@ -118,11 +123,11 @@ public class AuthService {
                 .signWith(SECRET_KEY)
                 .compact();
 
-        AuthResponse response = new AuthResponse();
-        response.setToken(token);
-        response.setRole(role);
-        response.setUserId(userId);
-        return response;
+        return AuthResponse.builder()
+                .token(token)
+                .role(role)
+                .userId(userId)
+                .build();
     }
 
     // SOLICITAR CAMBIO
@@ -137,13 +142,14 @@ public class AuthService {
 
         // Crear Token
         String tokenStr = UUID.randomUUID().toString();
-        PasswordResetToken tokenEntity = new PasswordResetToken();
-        tokenEntity.setToken(tokenStr);
-        tokenEntity.setEmail(email);
-        tokenEntity.setExpiryDate(LocalDateTime.now().plusHours(1)); // Caduca en 1 hora
+        PasswordResetToken.UserType userType = tech.isPresent() ? PasswordResetToken.UserType.TECHNICIAN : PasswordResetToken.UserType.MERCHANT;
 
-        if (tech.isPresent()) tokenEntity.setUserType(PasswordResetToken.UserType.TECHNICIAN);
-        else tokenEntity.setUserType(PasswordResetToken.UserType.MERCHANT);
+        PasswordResetToken tokenEntity = PasswordResetToken.builder()
+                .token(tokenStr)
+                .email(email)
+                .expiryDate(LocalDateTime.now().plusHours(1)) // Caduca en 1 hora
+                .userType(userType)
+                .build();
 
         tokenRepository.save(tokenEntity);
 

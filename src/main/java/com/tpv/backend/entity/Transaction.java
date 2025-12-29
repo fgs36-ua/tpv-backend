@@ -2,12 +2,15 @@ package com.tpv.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "transactions")
 public class Transaction {
 
@@ -23,12 +26,14 @@ public class Transaction {
     @Column(nullable = false)
     private BigDecimal amount;
 
+    @Builder.Default
     @Column(length = 3)
     private String currency = "EUR";
 
     @Column(name = "card_number")
     private String cardNumber;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     private TransactionStatus status = TransactionStatus.PENDING;
 

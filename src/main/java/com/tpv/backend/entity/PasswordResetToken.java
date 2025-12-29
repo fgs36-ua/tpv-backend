@@ -1,11 +1,14 @@
 package com.tpv.backend.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import java.time.LocalDateTime;
 
 @Data
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "password_reset_tokens")
 public class PasswordResetToken {
     @Id
