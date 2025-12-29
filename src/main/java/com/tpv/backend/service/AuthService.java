@@ -44,8 +44,6 @@ public class AuthService {
     private PasswordResetTokenRepository tokenRepository;
     @Autowired
     private EmailService emailService;
-
-    // INYECCIÓN DEL COMPOSER
     @Autowired
     private EmailComposer emailComposer;
 
@@ -71,7 +69,6 @@ public class AuthService {
             List<Technician> admins = technicianRepository.findByRole(Technician.TechnicianRole.ADMIN);
 
             for (Technician admin : admins) {
-                // REFACTORIZADO: Usamos EmailComposer
                 EmailMessage msg = emailComposer.buildNewMerchantNotice(admin.getFullName(), savedMerchant);
                 emailService.sendEmail(admin.getEmail(), msg.getSubject(), msg.getBody());
             }
@@ -82,7 +79,7 @@ public class AuthService {
         return savedMerchant;
     }
 
-    // LOGIN UNIFICADO (MANTENIDO EXACTAMENTE IGUAL)
+    // LOGIN UNIFICADO
     public AuthResponse login(LoginRequest request) {
 
         // ¿Es Técnico?
@@ -110,7 +107,7 @@ public class AuthService {
         throw new RuntimeException("Credenciales inválidas");
     }
 
-    // GENERAR TOKEN (MANTENIDO EXACTAMENTE IGUAL)
+    // GENERAR TOKEN
     private AuthResponse generateToken(Integer userId, String email, String role) {
         String token = Jwts.builder()
                 .subject(email)
@@ -128,7 +125,7 @@ public class AuthService {
         return response;
     }
 
-    // SOLICITAR CAMBIO (REFACTORIZADO SOLO EL EMAIL)
+    // SOLICITAR CAMBIO
     public void forgotPassword(String email) {
         // Buscamos si existe en Técnicos o Comercios
         Optional<Technician> tech = technicianRepository.findByEmail(email);
@@ -150,13 +147,13 @@ public class AuthService {
 
         tokenRepository.save(tokenEntity);
 
-        // Enviar Email REFACTORIZADO
+        // Enviar Email
         String link = frontendUrl + "/reset-password?token=" + tokenStr;
         EmailMessage msg = emailComposer.buildPasswordRecovery(link);
         emailService.sendEmail(email, msg.getSubject(), msg.getBody());
     }
 
-    // EJECUTAR CAMBIO (MANTENIDO EXACTAMENTE IGUAL)
+    // EJECUTAR CAMBIO
     public void resetPassword(String token, String newPassword) {
         PasswordResetToken resetToken = tokenRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException("Token inválido"));
@@ -183,7 +180,7 @@ public class AuthService {
         tokenRepository.delete(resetToken);
     }
 
-    // CAMBIAR CONTRASEÑA (MANTENIDO EXACTAMENTE IGUAL)
+    // CAMBIAR CONTRASEÑA
     public void changePassword(String email, String oldPassword, String newPassword) {
         // Busco primero si es un Técnico
         Optional<Technician> techOpt = technicianRepository.findByEmail(email);
