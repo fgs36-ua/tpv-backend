@@ -1,9 +1,10 @@
 package com.tpv.backend.email;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.*;
 
 @Data
+@Builder
+@NoArgsConstructor
 @AllArgsConstructor
 public class EmailMessage {
     private String subject;
