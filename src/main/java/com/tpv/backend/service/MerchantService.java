@@ -1,12 +1,12 @@
 package com.tpv.backend.service;
 
 import com.tpv.backend.dto.MerchantUpdateRequest;
-import com.tpv.backend.email.EmailComposer;
-import com.tpv.backend.email.EmailMessage;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Plan;
 import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.utils.AppConstants;
+import com.tpv.backend.utils.EmailComposer;
+import com.tpv.backend.utils.EmailMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
