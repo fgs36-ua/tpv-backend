@@ -1,9 +1,12 @@
 package com.tpv.backend.dto;
 
-import lombok.Data;
+import lombok.*;
 import jakarta.validation.constraints.NotNull;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class PaymentRequest {
     @NotNull
     private String token;       // El token de la transacción creada previamente
