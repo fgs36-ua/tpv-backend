@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class EmailComposer {
 
-    // 1. Notificación al Admin de nuevo registro
+    // Notificación al Admin de nuevo registro
     public EmailMessage buildNewMerchantNotice(String adminName, Merchant merchant) {
         String subject = "Nuevo Registro: " + merchant.getFiscalName();
         String body = """
@@ -25,7 +25,7 @@ public class EmailComposer {
         return new EmailMessage(subject, body);
     }
 
-    // 2. Recuperación de contraseña
+    // Recuperación de contraseña
     public EmailMessage buildPasswordRecovery(String link) {
         String subject = "Recuperación de Contraseña - TPV";
         String body = """
@@ -42,7 +42,7 @@ public class EmailComposer {
         return new EmailMessage(subject, body);
     }
 
-    // 3. Cuenta Activada (Bienvenida)
+    // Cuenta Activada
     public EmailMessage buildAccountActivated(String fiscalName, String loginUrl) {
         String subject = "¡Bienvenido a TPV! Tu cuenta ha sido activada";
         String body = """
@@ -57,7 +57,7 @@ public class EmailComposer {
         return new EmailMessage(subject, body);
     }
 
-    // 4. Cuenta Bloqueada
+    // Cuenta Bloqueada
     public EmailMessage buildAccountBlocked() {
         String subject = "AVISO: Cuenta Suspendida";
         String body = """
