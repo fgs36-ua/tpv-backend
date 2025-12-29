@@ -1,6 +1,7 @@
 package com.tpv.backend.security;
 
 import com.tpv.backend.service.AuthService;
+import com.tpv.backend.utils.AppConstants;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.FilterChain;
@@ -24,10 +25,10 @@ public class JwtFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         // 1. Intentamos leer la cabecera "Authorization"
-        String authHeader = request.getHeader("Authorization");
+        String authHeader = request.getHeader(AppConstants.Security.AUTH_HEADER);
 
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7); // Quitamos el prefijo "Bearer "
+        if (authHeader != null && authHeader.startsWith(AppConstants.Security.TOKEN_PREFIX)) {
+            String token = authHeader.substring(AppConstants.Security.TOKEN_PREFIX.length()); // Quitamos el prefijo "Bearer "
 
             try {
                 // 2. Validamos el token (Sintaxis v0.13.0)
@@ -39,14 +40,14 @@ public class JwtFilter extends OncePerRequestFilter {
 
                 // 3. Extraemos usuario y rol
                 String email = claims.getSubject();
-                String role = claims.get("role", String.class);
+                String role = claims.get(AppConstants.Security.CLAIM_ROLE, String.class);
 
                 // 4. Si todo es correcto, autenticamos al usuario en Spring Security
                 if (email != null) {
                     UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                             email,
                             null,
-                            Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role))
+                            Collections.singletonList(new SimpleGrantedAuthority(AppConstants.Security.ROLE_PREFIX + role))
                     );
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 }

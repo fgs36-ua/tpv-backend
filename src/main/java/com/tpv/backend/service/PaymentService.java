@@ -8,6 +8,7 @@ import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Transaction;
 import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.TransactionRepository;
+import com.tpv.backend.utils.AppConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,10 +32,10 @@ public class PaymentService {
     public PaymentInitResponse initiatePayment(String apiKeySecret, PaymentInitRequest request) {
         // Validar Comercio por API Key
         Merchant merchant = merchantRepository.findByApiKeySecret(apiKeySecret)
-                .orElseThrow(() -> new RuntimeException("API Key inválida o comercio no encontrado"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.API_KEY_INVALID));
 
         if (merchant.getStatus() != Merchant.MerchantStatus.ACTIVE) {
-            throw new RuntimeException("El comercio no está activo.");
+            throw new RuntimeException(AppConstants.ErrorMessages.MERCHANT_NOT_ACTIVE);
         }
 
         // Crear Transacción "Pendiente"
@@ -53,7 +54,7 @@ public class PaymentService {
         return PaymentInitResponse.builder()
                 .token(tx.getToken())
                 // Url del frontend donde el cliente hará el pago
-                .paymentUrl(frontendUrl + "/checkout?token=" + tx.getToken())
+                .paymentUrl(frontendUrl + AppConstants.Business.PATH_CHECKOUT + tx.getToken())
                 .build();
     }
 
@@ -63,26 +64,25 @@ public class PaymentService {
 
         // Buscar la transacción por el TOKEN
         Transaction tx = transactionRepository.findByToken(request.getToken())
-                .orElseThrow(() -> new RuntimeException("Sesión de pago no válida o expirada"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.PAYMENT_SESSION_INVALID));
 
         if (tx.getStatus() != Transaction.TransactionStatus.PENDING) {
-            throw new RuntimeException("Esta transacción ya ha sido procesada.");
+            throw new RuntimeException(AppConstants.ErrorMessages.TRANSACTION_PROCESSED);
         }
 
         // Guardar tarjeta
         tx.setCardNumber(request.getCardNumber());
 
         // Simular Éxito/Fallo (40% de fallo)
-        int randomChance = new Random().nextInt(10);
-        if (randomChance < 4) {
+        if (new Random().nextInt(100) < AppConstants.Business.PAYMENT_FAILURE_CHANCE_PERCENT) {
             tx.setStatus(Transaction.TransactionStatus.FAILED);
-            tx.setFailureReason(randomChance % 2 == 0 ? "Saldo insuficiente" : "Tarjeta caducada");
+            tx.setFailureReason(new Random().nextBoolean() ? AppConstants.Business.PAYMENT_FAIL_REASON_BALANCE : AppConstants.Business.PAYMENT_FAIL_REASON_EXPIRED);
             responseBuilder.success(false);
-            responseBuilder.message("Error: " + tx.getFailureReason());
+            responseBuilder.message(AppConstants.InfoMessages.PAYMENT_ERROR_PREFIX + tx.getFailureReason());
         } else {
             tx.setStatus(Transaction.TransactionStatus.COMPLETED);
             responseBuilder.success(true);
-            responseBuilder.message("Pago Aceptado");
+            responseBuilder.message(AppConstants.InfoMessages.PAYMENT_ACCEPTED);
         }
 
         transactionRepository.save(tx);
@@ -93,10 +93,10 @@ public class PaymentService {
 
     public Transaction getTransactionByToken(String token) {
         Transaction tx = transactionRepository.findByToken(token)
-                .orElseThrow(() -> new RuntimeException("Token inválido"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TOKEN_INVALID));
 
         if (tx.getStatus() != Transaction.TransactionStatus.PENDING) {
-            throw new RuntimeException("Esta sesión de pago ya ha expirado o ha sido completada.");
+            throw new RuntimeException(AppConstants.ErrorMessages.PAYMENT_SESSION_EXPIRED);
         }
 
         return tx;
@@ -104,10 +104,10 @@ public class PaymentService {
 
     public Transaction verifyPayment(String token, String apiKeySecret) {
         Transaction tx = transactionRepository.findByToken(token)
-                .orElseThrow(() -> new RuntimeException("Transacción no encontrada"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TRANSACTION_NOT_FOUND));
 
         if (!tx.getMerchant().getApiKeySecret().equals(apiKeySecret)) {
-            throw new RuntimeException("ACCESO DENEGADO: API Key incorrecta para esta transacción.");
+            throw new RuntimeException(AppConstants.ErrorMessages.API_KEY_ACCESS_DENIED);
         }
 
         return tx;

@@ -6,6 +6,7 @@ import com.tpv.backend.email.EmailMessage;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Plan;
 import com.tpv.backend.repository.MerchantRepository;
+import com.tpv.backend.utils.AppConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -36,7 +37,7 @@ public class MerchantService {
 
     public Merchant regenerateKeys(String email) {
         Merchant merchant = getMerchantByEmail(email);
-        merchant.setApiKeySecret("sk_" + UUID.randomUUID().toString());
+        merchant.setApiKeySecret(AppConstants.Security.API_KEY_PREFIX + UUID.randomUUID().toString());
         return merchantRepository.save(merchant);
     }
 
@@ -46,7 +47,7 @@ public class MerchantService {
         // Si cambia email verificar que no esté ocupado
         if (!merchant.getContactEmail().equals(request.getContactEmail()) &&
                 merchantRepository.findByContactEmail(request.getContactEmail()).isPresent()) {
-            throw new RuntimeException("Ese email ya está registrado por otro usuario.");
+            throw new RuntimeException(AppConstants.ErrorMessages.EMAIL_ALREADY_EXISTS);
         }
 
         merchant.setFiscalName(request.getFiscalName());

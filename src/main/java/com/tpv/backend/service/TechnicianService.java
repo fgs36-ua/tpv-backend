@@ -3,6 +3,7 @@ package com.tpv.backend.service;
 import com.tpv.backend.dto.TechnicianUpdateRequest;
 import com.tpv.backend.entity.Technician;
 import com.tpv.backend.repository.TechnicianRepository;
+import com.tpv.backend.utils.AppConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,7 +34,7 @@ public class TechnicianService {
         // Si cambia el email, verificar que no esté ocupado
         if (!tech.getEmail().equals(request.getEmail()) &&
                 technicianRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Ese email ya está registrado por otro técnico.");
+            throw new RuntimeException(AppConstants.ErrorMessages.EMAIL_ALREADY_EXISTS);
         }
 
         tech.setFullName(request.getFullName());

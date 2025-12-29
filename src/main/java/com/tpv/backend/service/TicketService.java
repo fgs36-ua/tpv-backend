@@ -7,6 +7,7 @@ import com.tpv.backend.entity.Ticket;
 import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.TechnicianRepository;
 import com.tpv.backend.repository.TicketRepository;
+import com.tpv.backend.utils.AppConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,7 @@ public class TicketService {
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Merchant merchant = merchantRepository.findByContactEmail(emailLogueado)
-                .orElseThrow(() -> new RuntimeException("Comercio no encontrado o token inválido"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.MERCHANT_NOT_FOUND));
 
         Ticket.TicketBuilder ticketBuilder = Ticket.builder()
                 .merchant(merchant)
@@ -66,7 +67,7 @@ public class TicketService {
             return ticketRepository.findByMerchantId(merchant.get().getId(), pageable);
         }
 
-        throw new RuntimeException("Usuario no reconocido");
+        throw new RuntimeException(AppConstants.ErrorMessages.UNKNOWN_USER);
     }
 
     // Delegar ticket
@@ -74,17 +75,17 @@ public class TicketService {
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Ticket ticket = ticketRepository.findById(ticketId)
-                .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TICKET_NOT_FOUND));
 
         // Solo el técnico asignado puede delegar
         boolean esElAsignado = ticket.getTechnician() != null && ticket.getTechnician().getEmail().equals(emailLogueado);
 
         if (!esElAsignado) {
-            throw new RuntimeException("No puedes delegar un ticket que no es tuyo.");
+            throw new RuntimeException(AppConstants.ErrorMessages.TICKET_DELEGATION_ERROR);
         }
 
         Technician newTech = technicianRepository.findById(newTechnicianId)
-                .orElseThrow(() -> new RuntimeException("El técnico destino no existe"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TECHNICIAN_NOT_FOUND));
 
         ticket.setTechnician(newTech);
         return ticketRepository.save(ticket);
@@ -95,17 +96,17 @@ public class TicketService {
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Ticket ticket = ticketRepository.findById(ticketId)
-                .orElseThrow(() -> new RuntimeException("Ticket no encontrado"));
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TICKET_NOT_FOUND));
 
         // Solo el técnico asignado (o Admin) puede cambiar estados
         boolean esAdmin = SecurityContextHolder.getContext().getAuthentication()
-                .getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+                .getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(AppConstants.Security.ROLE_ADMIN));
 
         boolean esMiTicket = ticket.getTechnician() != null &&
                 ticket.getTechnician().getEmail().equals(emailLogueado);
 
         if (!esMiTicket && !esAdmin) {
-            throw new RuntimeException("No tienes permiso para gestionar este ticket.");
+            throw new RuntimeException(AppConstants.ErrorMessages.TICKET_ACCESS_DENIED);
         }
 
         // Cambiar estado
@@ -113,7 +114,7 @@ public class TicketService {
             Ticket.TicketStatus status = Ticket.TicketStatus.valueOf(newStatusStr.toUpperCase());
             ticket.setStatus(status);
         } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Estado inválido");
+            throw new RuntimeException(AppConstants.ErrorMessages.STATUS_INVALID);
         }
 
         return ticketRepository.save(ticket);
