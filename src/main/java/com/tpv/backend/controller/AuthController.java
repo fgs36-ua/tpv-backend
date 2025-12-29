@@ -2,6 +2,7 @@ package com.tpv.backend.controller;
 
 import com.tpv.backend.dto.*;
 import com.tpv.backend.service.AuthService;
+import com.tpv.backend.utils.AppConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,7 +26,7 @@ public class AuthController {
     @Operation(summary = "Registro de Comercio", description = "Crea la solicitud de cuenta. Requiere validación del Admin.")
     public ResponseEntity<Map<String, String>> register(@Valid @RequestBody MerchantRegisterRequest request) {
         authService.registerMerchant(request);
-        return ResponseEntity.ok(Map.of("message", "Registro completado. Recibirás un email cuando el administrador valide tu cuenta."));
+        return ResponseEntity.ok(Map.of("message", AppConstants.InfoMessages.REGISTER_SUCCESS));
     }
 
     @PostMapping("/login")
@@ -64,6 +65,6 @@ public class AuthController {
 
         authService.changePassword(email, request.getOldPassword(), request.getNewPassword());
 
-        return ResponseEntity.ok(Map.of("message", "Contraseña actualizada correctamente."));
+        return ResponseEntity.ok(Map.of("message", AppConstants.InfoMessages.PASS_UPDATED));
     }
 }

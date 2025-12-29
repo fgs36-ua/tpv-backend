@@ -1,6 +1,7 @@
 package com.tpv.backend.config;
 
 import com.tpv.backend.security.JwtFilter;
+import com.tpv.backend.utils.AppConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -40,8 +41,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/plans").permitAll()
                         .requestMatchers("/api/v1/payments/**").permitAll()
                         .requestMatchers("/api/v1/refunds/external").permitAll()
-                        .requestMatchers("/api/v1/technicians/**").hasAnyRole("ADMIN", "SUPPORT")
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/technicians/**").hasAnyRole(AppConstants.Security.ROLE_ADMIN, AppConstants.Security.ROLE_SUPPORT)
+                        .requestMatchers("/api/admin/**").hasRole(AppConstants.Security.ROLE_ADMIN)
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
@@ -55,7 +56,7 @@ public class SecurityConfig {
         // TODO: Cambiar el * por el frontendUrl
         configuration.setAllowedOriginPatterns(List.of("*"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-API-KEY"));
+        configuration.setAllowedHeaders(List.of(AppConstants.Security.AUTH_HEADER, "Content-Type", AppConstants.Security.API_KEY_HEADER));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
