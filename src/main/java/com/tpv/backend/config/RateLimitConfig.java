@@ -27,7 +27,7 @@ public class RateLimitConfig {
         String uri;
         if (password != null && !password.isEmpty()) {
             // Construye la URI
-            uri = protocol + ":" + password + "@" + host + ":" + port;
+            uri = protocol + password + "@" + host + ":" + port;
         } else {
             uri = protocol + host + ":" + port;
         }

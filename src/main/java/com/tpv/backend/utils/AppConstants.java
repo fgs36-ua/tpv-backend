@@ -116,6 +116,6 @@ public final class AppConstants {
 
         public static final int EXPIRATION_DURATION_MINUTES = 10;
 
-        public static final String ERROR_MESSAGE = "{\"error\": \"Has excedido el límite de intentos. Intentalo de nuevo más tarde.\"}";
+        public static final String ERROR_MESSAGE = "{\"error\": \"Has excedido el límite de intentos. Inténtalo de nuevo más tarde.\"}";
     }
 }
