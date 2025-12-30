@@ -103,4 +103,19 @@ public final class AppConstants {
 
         private Business() {}
     }
+
+    // CONSTANTES DE RATE LIMITING
+    public static final class RateLimit {
+        public static final int USER_CAPACITY = 5;
+        public static final int USER_REFILL_TOKENS = 5;
+        public static final int USER_REFILL_DURATION_MINUTES = 1;
+
+        public static final int MERCHANT_CAPACITY = 20;
+        public static final int MERCHANT_REFILL_TOKENS = 20;
+        public static final int MERCHANT_REFILL_DURATION_MINUTES = 1;
+
+        public static final int EXPIRATION_DURATION_MINUTES = 10;
+
+        public static final String ERROR_MESSAGE = "{\"error\": \"Has excedido el límite de intentos. Intentalo de nuevo más tarde.\"}";
+    }
 }
