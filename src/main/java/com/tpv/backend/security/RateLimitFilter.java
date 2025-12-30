@@ -87,12 +87,8 @@ public class RateLimitFilter implements Filter {
     }
 
     private String getClientIp(HttpServletRequest request) {
-        // Trust only a minimal, well-defined set of headers that should be set by a
-        // trusted reverse proxy/load balancer. All other cases fall back to remoteAddr.
         String ip = request.getHeader("X-Forwarded-For");
         if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
-            // X-Forwarded-For puede contener múltiples IPs: "client, proxy1, proxy2"
-            // Tomamos la primera que es la del cliente original
             if (ip.contains(",")) {
                 ip = ip.split(",")[0].trim();
             }
