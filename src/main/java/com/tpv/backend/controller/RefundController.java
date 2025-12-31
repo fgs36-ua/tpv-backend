@@ -31,7 +31,11 @@ public class RefundController {
     @Operation(
             summary = "Reembolso (Server-to-Server)",
             description = "Permite a una tienda externa ejecutar una devolución usando su API Key y el token de pago.",
-            security = @SecurityRequirement(name = "apiKeyAuth")
+            security = @SecurityRequirement(name = "apiKeyAuth"),
+            responses = {
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Reembolso procesado"),
+                    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Demasiadas peticiones. Intente más tarde.")
+            }
     )
     public ResponseEntity<Refund> createExternalRefund(
             @RequestHeader("X-API-KEY") String apiKey,

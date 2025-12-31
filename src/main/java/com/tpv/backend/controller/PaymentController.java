@@ -27,7 +27,8 @@ public class PaymentController {
             security = @SecurityRequirement(name = "apiKeyAuth"),
             responses = {
                     @ApiResponse(responseCode = "200", description = "Pago iniciado, devuelve URL de redirección"),
-                    @ApiResponse(responseCode = "400", description = "API Key inválida o comercio inactivo")
+                    @ApiResponse(responseCode = "400", description = "API Key inválida o comercio inactivo"),
+                    @ApiResponse(responseCode = "429", description = "Demasiadas peticiones. Intente más tarde.")
             }
     )
     public ResponseEntity<PaymentInitResponse> initPayment(
@@ -39,13 +40,27 @@ public class PaymentController {
     }
 
     @GetMapping("/check/{token}")
-    @Operation(summary = "Verificar Token", description = "El frontend llama aquí para saber cuánto cobrar.")
+    @Operation(
+            summary = "Verificar Token",
+            description = "El frontend llama aquí para saber cuánto cobrar.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Token válido"),
+                    @ApiResponse(responseCode = "429", description = "Demasiadas peticiones. Intente más tarde.")
+            }
+    )
     public ResponseEntity<Transaction> checkToken(@PathVariable String token) {
         return ResponseEntity.ok(paymentService.getTransactionByToken(token));
     }
 
     @PostMapping("/pay")
-    @Operation(summary = "Finalizar Pago", description = "Recibe token y tarjeta. Procesa el cobro.")
+    @Operation(
+            summary = "Finalizar Pago",
+            description = "Recibe token y tarjeta. Procesa el cobro.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Pago procesado"),
+                    @ApiResponse(responseCode = "429", description = "Demasiadas peticiones. Intente más tarde.")
+            }
+    )
     public ResponseEntity<PaymentResponse> pay(@Valid @RequestBody PaymentRequest request) {
         PaymentResponse response = paymentService.processPayment(request);
         return ResponseEntity.ok(response);
