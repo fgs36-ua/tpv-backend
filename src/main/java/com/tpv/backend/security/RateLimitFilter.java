@@ -84,7 +84,7 @@ public class RateLimitFilter implements Filter {
                 }
             } catch (Exception e) {
                 // Si se cae el rate limiter, permitimos la petición para no bloquear a las tiendas externas.
-                logger.error("Error en RateLimitFilter: {}. Permitiendo petición (Fail Open).", e.getMessage());
+                logger.error("Error en RateLimitFilter: {}. Permitiendo petición (Fail Open).", e.getMessage(), e);
                 chain.doFilter(request, response);
             }
         } else {
