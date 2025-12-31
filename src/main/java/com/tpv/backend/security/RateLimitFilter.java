@@ -74,7 +74,13 @@ public class RateLimitFilter implements Filter {
                     HttpServletResponse httpResponse = (HttpServletResponse) response;
                     httpResponse.setStatus(429);
                     httpResponse.setContentType("application/json");
-                    httpResponse.getWriter().write(AppConstants.RateLimit.ERROR_MESSAGE);
+                    httpResponse.setCharacterEncoding("UTF-8");
+
+                    String jsonBody = String.format("{\"%s\": \"%s\"}",
+                            AppConstants.RateLimit.ERROR_FIELD,
+                            AppConstants.RateLimit.ERROR_MESSAGE);
+
+                    httpResponse.getWriter().write(jsonBody);
                 }
             } catch (Exception e) {
                 // Si se cae el rate limiter, permitimos la petición para no bloquear a las tiendas externas.
