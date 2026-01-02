@@ -20,7 +20,7 @@ public class Transaction {
 
     @ManyToOne
     @JoinColumn(name = "merchant_id", nullable = false)
-    @JsonIgnoreProperties({"apiKeySecret", "passwordHash", "plan", "createdAt"})
+    @JsonIgnoreProperties({"id", "apiKeySecret", "passwordHash", "plan", "createdAt", "contactEmail", "phone", "status"})
     private Merchant merchant;
 
     @Column(nullable = false)
