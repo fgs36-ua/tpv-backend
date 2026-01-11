@@ -1,7 +1,9 @@
 package com.tpv.backend.service;
 
+import com.tpv.backend.dto.RefundDetail;
 import com.tpv.backend.dto.RefundRequest;
 import com.tpv.backend.dto.RefundResponse;
+import com.tpv.backend.dto.TransactionRefundsResponse;
 import com.tpv.backend.entity.Refund;
 import com.tpv.backend.entity.Transaction;
 import com.tpv.backend.repository.RefundRepository;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class RefundService {
@@ -132,6 +135,47 @@ public class RefundService {
                 .reason(refund.getReason())
                 .transactionStatus(tx.getStatus().name())
                 .createdAt(refund.getCreatedAt())
+                .build();
+    }
+
+    public TransactionRefundsResponse getRefundsByTransaction(Long transactionId) {
+        // Verificar que el usuario tiene acceso a esta transacción
+        String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        Transaction tx = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TRANSACTION_NOT_FOUND));
+
+        if (!tx.getMerchant().getContactEmail().equals(emailLogueado)) {
+            throw new RuntimeException(AppConstants.ErrorMessages.REFUND_ACCESS_DENIED);
+        }
+
+        // Obtener todos los reembolsos de esta transacción
+        List<Refund> refunds = refundRepository.findByTransactionId(transactionId);
+
+        // Calcular totales
+        BigDecimal totalRefunded = refunds.stream()
+                .map(Refund::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal availableToRefund = tx.getAmount().subtract(totalRefunded);
+
+        // Convertir a DTOs
+        List<RefundDetail> refundDetails = refunds.stream()
+                .map(r -> RefundDetail.builder()
+                        .id(r.getId())
+                        .amount(r.getAmount())
+                        .reason(r.getReason())
+                        .createdAt(r.getCreatedAt())
+                        .build())
+                .toList();
+
+        return TransactionRefundsResponse.builder()
+                .transactionId(tx.getId())
+                .transactionAmount(tx.getAmount())
+                .totalRefunded(totalRefunded)
+                .availableToRefund(availableToRefund)
+                .transactionStatus(tx.getStatus().name())
+                .refunds(refundDetails)
                 .build();
     }
 }
