@@ -12,6 +12,7 @@ import com.tpv.backend.utils.AppConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Random;
@@ -59,11 +60,12 @@ public class PaymentService {
     }
 
     // FASE PAGO (Desde Frontend)
+    @Transactional
     public PaymentResponse processPayment(PaymentRequest request) {
         PaymentResponse.PaymentResponseBuilder responseBuilder = PaymentResponse.builder();
 
-        // Buscar la transacción por el TOKEN
-        Transaction tx = transactionRepository.findByToken(request.getToken())
+        // Buscar la transacción por el TOKEN con bloqueo pesimista
+        Transaction tx = transactionRepository.findWithLockByToken(request.getToken())
                 .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.PAYMENT_SESSION_INVALID));
 
         if (tx.getStatus() != Transaction.TransactionStatus.PENDING) {
