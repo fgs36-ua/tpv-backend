@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class RefundResponse {
     private Long id;
-    private Long transactionId;
     private BigDecimal amount;
     private BigDecimal totalRefunded;
     private BigDecimal transactionAmount;

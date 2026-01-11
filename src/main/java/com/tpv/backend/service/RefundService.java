@@ -115,7 +115,6 @@ public class RefundService {
     private RefundResponse buildRefundResponse(Refund refund, Transaction tx, BigDecimal totalRefunded) {
         return RefundResponse.builder()
                 .id(refund.getId())
-                .transactionId(tx.getId())
                 .amount(refund.getAmount())
                 .totalRefunded(totalRefunded)
                 .transactionAmount(tx.getAmount())
