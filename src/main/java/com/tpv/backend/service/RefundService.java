@@ -38,6 +38,12 @@ public class RefundService {
             throw new RuntimeException(AppConstants.ErrorMessages.REFUND_ACCESS_DENIED);
         }
 
+        // Validar que la transacción esté completada o parcialmente reembolsada
+        if (tx.getStatus() != Transaction.TransactionStatus.COMPLETED &&
+            tx.getStatus() != Transaction.TransactionStatus.PARTIALLY_REFUNDED) {
+            throw new RuntimeException(AppConstants.ErrorMessages.REFUND_ONLY_COMPLETED);
+        }
+
         // Calcular cuánto se ha devuelto ya
         BigDecimal alreadyRefunded = refundRepository.findByTransactionId(tx.getId()).stream()
                 .map(Refund::getAmount)
@@ -55,12 +61,14 @@ public class RefundService {
                 .reason(request.getReason())
                 .build();
 
-        // Actualizar estado de transacción si es devolución total
+        // Actualizar estado de transacción según sea devolución total o parcial
         BigDecimal totalRefunded = alreadyRefunded.add(request.getAmount());
         if (totalRefunded.compareTo(tx.getAmount()) == 0) {
             tx.setStatus(Transaction.TransactionStatus.REFUNDED);
-            transactionRepository.save(tx);
+        } else {
+            tx.setStatus(Transaction.TransactionStatus.PARTIALLY_REFUNDED);
         }
+        transactionRepository.save(tx);
 
         Refund savedRefund = refundRepository.save(refund);
 
@@ -78,8 +86,9 @@ public class RefundService {
             throw new RuntimeException(AppConstants.ErrorMessages.API_KEY_ACCESS_DENIED);
         }
 
-        // Validar estado (solo se devuelve lo cobrado)
-        if (tx.getStatus() != Transaction.TransactionStatus.COMPLETED) {
+        // Validar estado (solo se devuelve lo cobrado o parcialmente reembolsado)
+        if (tx.getStatus() != Transaction.TransactionStatus.COMPLETED &&
+            tx.getStatus() != Transaction.TransactionStatus.PARTIALLY_REFUNDED) {
             throw new RuntimeException(AppConstants.ErrorMessages.REFUND_ONLY_COMPLETED);
         }
 
@@ -100,12 +109,14 @@ public class RefundService {
                 .reason(AppConstants.Business.REFUND_REASON_API)
                 .build();
 
-        // Actualizar estado de transacción si es devolución total
+        // Actualizar estado de transacción según sea devolución total o parcial
         BigDecimal totalRefunded = alreadyRefunded.add(amount);
         if (totalRefunded.compareTo(tx.getAmount()) == 0) {
             tx.setStatus(Transaction.TransactionStatus.REFUNDED);
-            transactionRepository.save(tx);
+        } else {
+            tx.setStatus(Transaction.TransactionStatus.PARTIALLY_REFUNDED);
         }
+        transactionRepository.save(tx);
 
         Refund savedRefund = refundRepository.save(refund);
 
