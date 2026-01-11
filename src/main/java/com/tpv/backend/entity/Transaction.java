@@ -58,6 +58,6 @@ public class Transaction {
     }
 
     public enum TransactionStatus {
-        PENDING, COMPLETED, FAILED, REFUNDED
+        PENDING, COMPLETED, FAILED, REFUNDED, PARTIALLY_REFUNDED
     }
 }
