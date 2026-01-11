@@ -3,6 +3,7 @@ package com.tpv.backend.controller;
 import com.tpv.backend.dto.ExternalRefundRequest;
 import com.tpv.backend.dto.RefundRequest;
 import com.tpv.backend.dto.RefundResponse;
+import com.tpv.backend.dto.TransactionRefundsResponse;
 import com.tpv.backend.service.RefundService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -19,6 +20,14 @@ public class RefundController {
 
     @Autowired
     private RefundService refundService;
+
+    @GetMapping("/transaction/{transactionId}")
+    @Operation(summary = "Obtener reembolsos de una transacción", 
+               description = "Devuelve el historial de reembolsos y el monto disponible para devolver.")
+    public ResponseEntity<TransactionRefundsResponse> getRefundsByTransaction(@PathVariable Long transactionId) {
+        TransactionRefundsResponse response = refundService.getRefundsByTransaction(transactionId);
+        return ResponseEntity.ok(response);
+    }
 
     @PostMapping
     @Operation(summary = "Emitir un reembolso", description = "Crea una devolución asociada a una transacción previa.")
