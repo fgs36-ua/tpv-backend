@@ -82,6 +82,7 @@ public final class AppConstants {
         public static final String PASS_UPDATED = "Contraseña actualizada correctamente.";
         public static final String PAYMENT_ACCEPTED = "Pago Aceptado";
         public static final String PAYMENT_ERROR_PREFIX = "Error: ";
+        public static final String API_KEY_REGENERATED = "API Key regenerada exitosamente. Guarda esta clave, no se mostrará de nuevo.";
 
         private InfoMessages() {}
     }
