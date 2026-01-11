@@ -1,6 +1,7 @@
 package com.tpv.backend.service;
 
 import com.tpv.backend.dto.RefundRequest;
+import com.tpv.backend.dto.RefundResponse;
 import com.tpv.backend.entity.Refund;
 import com.tpv.backend.entity.Transaction;
 import com.tpv.backend.repository.RefundRepository;
@@ -9,6 +10,7 @@ import com.tpv.backend.utils.AppConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
@@ -20,12 +22,13 @@ public class RefundService {
     @Autowired
     private TransactionRepository transactionRepository;
 
-    public Refund processRefund(RefundRequest request) {
-        // 1. Buscamos la transacción original
-        Transaction tx = transactionRepository.findById(request.getTransactionId())
+    @Transactional
+    public RefundResponse processRefund(RefundRequest request) {
+        // Buscamos la transacción original con bloqueo pesimista
+        Transaction tx = transactionRepository.findWithLockById(request.getTransactionId())
                 .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TRANSACTION_NOT_FOUND));
 
-        // 2. SEGURIDAD: ¿La transacción pertenece al comercio que está logueado?
+        // La transacción pertenece al comercio que está logueado?
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         // Obtenemos el email del dueño de esa transacción
@@ -35,22 +38,39 @@ public class RefundService {
             throw new RuntimeException(AppConstants.ErrorMessages.REFUND_ACCESS_DENIED);
         }
 
-        // 3. Todo correcto, creamos el reembolso
+        // Calcular cuánto se ha devuelto ya
+        BigDecimal alreadyRefunded = refundRepository.findByTransactionId(tx.getId()).stream()
+                .map(Refund::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Verificar que no se pasen del total
+        if (alreadyRefunded.add(request.getAmount()).compareTo(tx.getAmount()) > 0) {
+            throw new RuntimeException(AppConstants.ErrorMessages.REFUND_EXCEEDS_AMOUNT);
+        }
+
+        // Creamos el reembolso
         Refund refund = Refund.builder()
                 .transaction(tx)
                 .amount(request.getAmount())
                 .reason(request.getReason())
                 .build();
 
-        tx.setStatus(Transaction.TransactionStatus.REFUNDED);
-        transactionRepository.save(tx);
+        // Actualizar estado de transacción si es devolución total
+        BigDecimal totalRefunded = alreadyRefunded.add(request.getAmount());
+        if (totalRefunded.compareTo(tx.getAmount()) == 0) {
+            tx.setStatus(Transaction.TransactionStatus.REFUNDED);
+            transactionRepository.save(tx);
+        }
 
-        return refundRepository.save(refund);
+        Refund savedRefund = refundRepository.save(refund);
+
+        return buildRefundResponse(savedRefund, tx, totalRefunded);
     }
 
-    public Refund processExternalRefund(String apiKeySecret, String token, BigDecimal amount) {
-        // Buscar Transacción por Token
-        Transaction tx = transactionRepository.findByToken(token)
+    @Transactional
+    public RefundResponse processExternalRefund(String apiKeySecret, String token, BigDecimal amount) {
+        // Buscar Transacción por Token con bloqueo pesimista para evitar race conditions
+        Transaction tx = transactionRepository.findWithLockByToken(token)
                 .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TRANSACTION_OR_TOKEN_INVALID));
 
         // Verificar que la API Key es del dueño de la transacción
@@ -81,11 +101,27 @@ public class RefundService {
                 .build();
 
         // Actualizar estado de transacción si es devolución total
-        if (alreadyRefunded.add(amount).compareTo(tx.getAmount()) == 0) {
+        BigDecimal totalRefunded = alreadyRefunded.add(amount);
+        if (totalRefunded.compareTo(tx.getAmount()) == 0) {
             tx.setStatus(Transaction.TransactionStatus.REFUNDED);
             transactionRepository.save(tx);
         }
 
-        return refundRepository.save(refund);
+        Refund savedRefund = refundRepository.save(refund);
+
+        return buildRefundResponse(savedRefund, tx, totalRefunded);
+    }
+
+    private RefundResponse buildRefundResponse(Refund refund, Transaction tx, BigDecimal totalRefunded) {
+        return RefundResponse.builder()
+                .id(refund.getId())
+                .transactionId(tx.getId())
+                .amount(refund.getAmount())
+                .totalRefunded(totalRefunded)
+                .transactionAmount(tx.getAmount())
+                .reason(refund.getReason())
+                .transactionStatus(tx.getStatus().name())
+                .createdAt(refund.getCreatedAt())
+                .build();
     }
 }
