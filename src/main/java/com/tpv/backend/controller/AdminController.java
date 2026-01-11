@@ -1,5 +1,7 @@
 package com.tpv.backend.controller;
 
+import com.tpv.backend.dto.MerchantResponse;
+import com.tpv.backend.dto.MerchantUpdateRequest;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Technician;
 import com.tpv.backend.service.AdminService;
@@ -32,27 +34,26 @@ public class AdminController {
 
     @GetMapping("/merchants")
     @Operation(summary = "Listar Comercios", description = "Ver todas las empresas paginadas.")
-    public ResponseEntity<Page<Merchant>> getAllMerchants(
+    public ResponseEntity<Page<MerchantResponse>> getAllMerchants(
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
 
         Page<Merchant> page = merchantService.getAllMerchants(pageable);
 
-        // Enmascarar keys para el listado del admin
-        page.forEach(m -> m.setApiKeySecret("sk_********************************"));
-
-        return ResponseEntity.ok(page);
+        return ResponseEntity.ok(page.map(MerchantResponse::fromEntity));
     }
 
     @PutMapping("/merchants/{id}/status")
     @Operation(summary = "Actualizar Estado de Comercio", description = "Cambiar el estado de un comercio y notificarle por email.")
-    public ResponseEntity<Merchant> updateMerchantStatus(@PathVariable Integer id, @RequestParam String status) {
-        return ResponseEntity.ok(merchantService.updateMerchantStatus(id, status));
+    public ResponseEntity<MerchantResponse> updateMerchantStatus(@PathVariable Integer id, @RequestParam String status) {
+        Merchant merchant = merchantService.updateMerchantStatus(id, status);
+        return ResponseEntity.ok(MerchantResponse.fromEntity(merchant));
     }
 
     @PutMapping("/merchants/{id}")
     @Operation(summary = "Editar Comercio", description = "Modificar datos de un cliente (Admin).")
-    public ResponseEntity<Merchant> updateMerchant(@PathVariable Integer id, @Valid @RequestBody Merchant datosNuevos) {
-        return ResponseEntity.ok(merchantService.updateMerchantByAdmin(id, datosNuevos));
+    public ResponseEntity<MerchantResponse> updateMerchant(@PathVariable Integer id, @Valid @RequestBody MerchantUpdateRequest datosNuevos) {
+        Merchant merchant = merchantService.updateMerchantByAdmin(id, datosNuevos);
+        return ResponseEntity.ok(MerchantResponse.fromEntity(merchant));
     }
 
     @GetMapping("/technicians")

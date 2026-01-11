@@ -35,10 +35,12 @@ public class MerchantService {
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
     }
 
-    public Merchant regenerateKeys(String email) {
+    public String regenerateKeys(String email) {
         Merchant merchant = getMerchantByEmail(email);
-        merchant.setApiKeySecret(AppConstants.Security.API_KEY_PREFIX + UUID.randomUUID().toString());
-        return merchantRepository.save(merchant);
+        String newApiKey = AppConstants.Security.API_KEY_PREFIX + UUID.randomUUID().toString();
+        merchant.setApiKeySecret(newApiKey);
+        merchantRepository.save(merchant);
+        return newApiKey;
     }
 
     public Merchant updateMyProfile(String emailLogueado, MerchantUpdateRequest request) {
@@ -93,7 +95,7 @@ public class MerchantService {
         return merchantRepository.save(merchant);
     }
 
-    public Merchant updateMerchantByAdmin(Integer id, Merchant datosNuevos) {
+    public Merchant updateMerchantByAdmin(Integer id, MerchantUpdateRequest datosNuevos) {
         Merchant merchant = merchantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
 
