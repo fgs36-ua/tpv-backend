@@ -19,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -48,11 +49,12 @@ public class AuthService {
     private EmailService emailService;
     @Autowired
     private EmailComposer emailComposer;
+    @Autowired
+    @Qualifier("jwtSecretKey")
+    private SecretKey secretKey;
 
     @Value("${frontend.url}")
     private String frontendUrl;
-
-    public static final SecretKey SECRET_KEY = Jwts.SIG.HS256.key().build();
 
     // REGISTRO DE COMERCIO
     public Merchant registerMerchant(MerchantRegisterRequest request) {
@@ -121,7 +123,7 @@ public class AuthService {
                 .claim(AppConstants.Security.CLAIM_ROLE, role)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + AppConstants.Security.JWT_EXPIRATION_MS))
-                .signWith(SECRET_KEY)
+                .signWith(secretKey)
                 .compact();
 
         return AuthResponse.builder()
