@@ -1,5 +1,6 @@
 package com.tpv.backend.service;
 
+import com.tpv.backend.dto.CheckoutTransactionResponse;
 import com.tpv.backend.dto.PaymentInitRequest;
 import com.tpv.backend.dto.PaymentInitResponse;
 import com.tpv.backend.dto.PaymentRequest;
@@ -93,7 +94,7 @@ public class PaymentService {
         return responseBuilder.build();
     }
 
-    public Transaction getTransactionByToken(String token) {
+    public CheckoutTransactionResponse getTransactionByToken(String token) {
         Transaction tx = transactionRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TOKEN_INVALID));
 
@@ -101,7 +102,14 @@ public class PaymentService {
             throw new RuntimeException(AppConstants.ErrorMessages.PAYMENT_SESSION_EXPIRED);
         }
 
-        return tx;
+        return CheckoutTransactionResponse.builder()
+                .merchantFiscalName(tx.getMerchant().getFiscalName())
+                .amount(tx.getAmount())
+                .currency(tx.getCurrency())
+                .status(tx.getStatus().toString())
+                .callbackUrl(tx.getCallbackUrl())
+                .externalReference(tx.getExternalReference())
+                .build();
     }
 
     public Transaction verifyPayment(String token, String apiKeySecret) {
