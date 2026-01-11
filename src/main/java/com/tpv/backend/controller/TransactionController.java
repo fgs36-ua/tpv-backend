@@ -1,6 +1,6 @@
 package com.tpv.backend.controller;
 
-import com.tpv.backend.entity.Transaction;
+import com.tpv.backend.dto.TransactionResponse;
 import com.tpv.backend.service.TransactionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,7 +23,7 @@ public class TransactionController {
 
     @GetMapping
     @Operation(summary = "Listar movimientos", description = "Obtiene las transacciones paginadas. Params: page=0, size=10, sort=createdAt,desc")
-    public ResponseEntity<Page<Transaction>> getTransactions(
+    public ResponseEntity<Page<TransactionResponse>> getTransactions(
             @RequestParam Integer merchantId,
             @ParameterObject @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
@@ -31,8 +31,8 @@ public class TransactionController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Ver detalle", description = "Obtiene los datos completos de una transacción específica.")
-    public ResponseEntity<Transaction> getTransaction(@PathVariable Long id) {
+    @Operation(summary = "Ver detalle", description = "Obtiene los datos de una transacción específica.")
+    public ResponseEntity<TransactionResponse> getTransaction(@PathVariable Long id) {
         return ResponseEntity.ok(transactionService.getTransactionById(id));
     }
 }
