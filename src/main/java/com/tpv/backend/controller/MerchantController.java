@@ -1,5 +1,7 @@
 package com.tpv.backend.controller;
 
+import com.tpv.backend.dto.ApiKeyResponse;
+import com.tpv.backend.dto.MerchantResponse;
 import com.tpv.backend.dto.MerchantUpdateRequest;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Plan;
@@ -22,36 +24,35 @@ public class MerchantController {
     private MerchantService merchantService;
 
     @GetMapping("/me")
-    @Operation(summary = "Mi Perfil", description = "Devuelve los datos del comercio. La API Key secreta estará oculta por seguridad.")
-    public ResponseEntity<Merchant> getMyProfile() {
+    @Operation(summary = "Mi Perfil", description = "Devuelve los datos del comercio.")
+    public ResponseEntity<MerchantResponse> getMyProfile() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Merchant merchant = merchantService.getMerchantByEmail(email);
 
-        // Pongo a null la apiKeySecret para que no se muestre en la respuesta
-        merchant.setApiKeySecret(null);
-
-        return ResponseEntity.ok(merchant);
+        return ResponseEntity.ok(MerchantResponse.fromEntity(merchant));
     }
 
     @PutMapping("/regenerate-keys")
     @Operation(summary = "Regenerar API Keys", description = "Genera nuevas credenciales y las muestra por única vez. Las antiguas dejarán de funcionar.")
-    public ResponseEntity<Merchant> regenerateKeys() {
+    public ResponseEntity<ApiKeyResponse> regenerateKeys() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        return ResponseEntity.ok(merchantService.regenerateKeys(email));
+        String newApiKey = merchantService.regenerateKeys(email);
+        return ResponseEntity.ok(ApiKeyResponse.builder()
+                .apiKeySecret(newApiKey)
+                .message(AppConstants.InfoMessages.API_KEY_REGENERATED)
+                .build());
     }
 
     @PutMapping("/me")
     @Operation(summary = "Editar Mis Datos", description = "Permite al comercio modificar su información básica (Nombre, Email, Teléfono).")
-    public ResponseEntity<Merchant> updateMyProfile(@Valid @RequestBody MerchantUpdateRequest request) {
+    public ResponseEntity<MerchantResponse> updateMyProfile(@Valid @RequestBody MerchantUpdateRequest request) {
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Merchant updatedMerchant = merchantService.updateMyProfile(emailLogueado, request);
 
-        updatedMerchant.setApiKeySecret(null);
-
-        return ResponseEntity.ok(updatedMerchant);
+        return ResponseEntity.ok(MerchantResponse.fromEntity(updatedMerchant));
     }
 
     @GetMapping("/me/plan")
