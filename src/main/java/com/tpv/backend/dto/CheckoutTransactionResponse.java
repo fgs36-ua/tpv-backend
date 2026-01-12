@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -29,4 +30,7 @@ public class CheckoutTransactionResponse {
 
     @Schema(description = "Referencia externa del comercio", example = "ORDER-12345")
     private String externalReference;
+
+    @Schema(description = "Fecha de creación de la transacción")
+    private LocalDateTime createdAt;
 }
