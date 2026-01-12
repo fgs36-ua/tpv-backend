@@ -1,6 +1,7 @@
 package com.tpv.backend.repository;
 
 import com.tpv.backend.entity.Transaction;
+import com.tpv.backend.entity.Transaction.TransactionStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +13,8 @@ import java.util.Optional;
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
     Page<Transaction> findByMerchantId(Integer merchantId, Pageable pageable);
+
+    Page<Transaction> findByMerchantIdAndStatus(Integer merchantId, TransactionStatus status, Pageable pageable);
 
     Optional<Transaction> findByToken(String token);
 
