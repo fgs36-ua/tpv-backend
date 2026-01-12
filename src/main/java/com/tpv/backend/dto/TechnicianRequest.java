@@ -24,7 +24,6 @@ public class TechnicianRequest {
         return Technician.builder()
                 .fullName(this.fullName)
                 .email(this.email)
-                .passwordHash(this.password)
                 .role(this.role != null ? this.role : Technician.TechnicianRole.SUPPORT)
                 .isAvailable(true)
                 .active(true)
