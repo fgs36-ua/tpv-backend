@@ -93,7 +93,7 @@ public class AuthService {
         // ¿Es Técnico?
         Optional<Technician> tech = technicianRepository.findByEmail(request.getEmail());
         if (tech.isPresent()) {
-            if (!tech.get().isActive()) {
+            if (!tech.get().getActive()) {
                 throw new RuntimeException(AppConstants.ErrorMessages.ACCOUNT_DISABLED);
             }
             if (passwordEncoder.matches(request.getPassword(), tech.get().getPasswordHash())) {

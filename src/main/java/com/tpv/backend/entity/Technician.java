@@ -33,11 +33,11 @@ public class Technician {
     // Para el Round Robin: si está false, no le asignamos tickets
     @Builder.Default
     @Column(name = "is_available")
-    private boolean isAvailable = true;
+    private Boolean isAvailable = true;
 
     @Builder.Default
     @Column(name = "active")
-    private boolean active = true;
+    private Boolean active = true;
 
     public enum TechnicianRole {
         ADMIN, SUPPORT

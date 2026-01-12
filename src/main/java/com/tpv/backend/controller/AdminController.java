@@ -2,6 +2,7 @@ package com.tpv.backend.controller;
 
 import com.tpv.backend.dto.MerchantResponse;
 import com.tpv.backend.dto.MerchantUpdateRequest;
+import com.tpv.backend.dto.TechnicianRequest;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Technician;
 import com.tpv.backend.service.AdminService;
@@ -65,8 +66,8 @@ public class AdminController {
 
     @PostMapping("/technicians")
     @Operation(summary = "Contratar Técnico", description = "Dar de alta un nuevo empleado de soporte.")
-    public ResponseEntity<Technician> createTechnician(@RequestBody Technician tech) {
-        return ResponseEntity.ok(technicianService.createTechnician(tech));
+    public ResponseEntity<Technician> createTechnician(@Valid @RequestBody TechnicianRequest request) {
+        return ResponseEntity.ok(technicianService.createTechnician(request));
     }
 
     @DeleteMapping("/technicians/{id}")
