@@ -109,6 +109,7 @@ public class PaymentService {
                 .status(tx.getStatus().toString())
                 .callbackUrl(tx.getCallbackUrl())
                 .externalReference(tx.getExternalReference())
+                .createdAt(tx.getCreatedAt())
                 .build();
     }
 
