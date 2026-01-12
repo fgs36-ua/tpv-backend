@@ -42,13 +42,13 @@ public class PaymentController {
     @GetMapping("/check/{token}")
     @Operation(
             summary = "Verificar Token",
-            description = "El frontend llama aquí para saber cuánto cobrar.",
+            description = "El frontend llama aquí para saber cuánto cobrar. Devuelve datos sin información sensible.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "Token válido"),
                     @ApiResponse(responseCode = "429", description = "Demasiadas peticiones. Intente más tarde.")
             }
     )
-    public ResponseEntity<Transaction> checkToken(@PathVariable String token) {
+    public ResponseEntity<CheckoutTransactionResponse> checkToken(@PathVariable String token) {
         return ResponseEntity.ok(paymentService.getTransactionByToken(token));
     }
 
