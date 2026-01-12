@@ -3,6 +3,7 @@ package com.tpv.backend.service;
 import com.tpv.backend.dto.TransactionResponse;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Transaction;
+import com.tpv.backend.entity.Transaction.TransactionStatus;
 import com.tpv.backend.repository.MerchantRepository;
 import com.tpv.backend.repository.TransactionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +20,7 @@ public class TransactionService {
     @Autowired
     private MerchantRepository merchantRepository;
 
-    public Page<TransactionResponse> getTransactionsByMerchant(Integer merchantId, Pageable pageable) {
+    public Page<TransactionResponse> getTransactionsByMerchant(Integer merchantId, TransactionStatus status, Pageable pageable) {
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Merchant merchantLogueado = merchantRepository.findByContactEmail(emailLogueado)
@@ -29,7 +30,12 @@ public class TransactionService {
             throw new RuntimeException("ACCESO DENEGADO: No puedes ver transacciones de otro comercio.");
         }
 
-        Page<Transaction> transactions = transactionRepository.findByMerchantId(merchantId, pageable);
+        Page<Transaction> transactions;
+        if (status != null) {
+            transactions = transactionRepository.findByMerchantIdAndStatus(merchantId, status, pageable);
+        } else {
+            transactions = transactionRepository.findByMerchantId(merchantId, pageable);
+        }
         return transactions.map(this::toTransactionResponse);
     }
 
