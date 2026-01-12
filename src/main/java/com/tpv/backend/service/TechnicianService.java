@@ -1,5 +1,6 @@
 package com.tpv.backend.service;
 
+import com.tpv.backend.dto.TechnicianRequest;
 import com.tpv.backend.dto.TechnicianUpdateRequest;
 import com.tpv.backend.entity.Technician;
 import com.tpv.backend.repository.TechnicianRepository;
@@ -47,14 +48,12 @@ public class TechnicianService {
         return technicianRepository.findAll(pageable);
     }
 
-    public Technician createTechnician(Technician tech) {
-        if (technicianRepository.findByEmail(tech.getEmail()).isPresent()) {
-            throw new RuntimeException("El email '" + tech.getEmail() + "' ya está registrado por otro técnico.");
+    public Technician createTechnician(TechnicianRequest request) {
+        if (technicianRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new RuntimeException("El email '" + request.getEmail() + "' ya está registrado por otro técnico.");
         }
-        if (tech.getRole() == null) {
-            tech.setRole(Technician.TechnicianRole.SUPPORT);
-        }
-        tech.setPasswordHash(passwordEncoder.encode(tech.getPasswordHash()));
+        Technician tech = request.toEntity();
+        tech.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         return technicianRepository.save(tech);
     }
 
@@ -63,7 +62,7 @@ public class TechnicianService {
                 .orElseThrow(() -> new RuntimeException("Técnico no encontrado"));
 
         tech.setActive(false);
-        tech.setAvailable(false);
+        tech.setIsAvailable(false);
         technicianRepository.save(tech);
     }
 
@@ -80,8 +79,8 @@ public class TechnicianService {
 
         tech.setFullName(techDetails.getFullName());
         tech.setEmail(techDetails.getEmail());
-        tech.setAvailable(techDetails.isAvailable());
-        tech.setActive(techDetails.isActive());
+        tech.setIsAvailable(techDetails.getIsAvailable());
+        tech.setActive(techDetails.getActive());
 
         if (techDetails.getRole() != null) {
             tech.setRole(techDetails.getRole());
