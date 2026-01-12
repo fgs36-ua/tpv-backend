@@ -1,6 +1,5 @@
 package com.tpv.backend.service;
 
-import com.tpv.backend.dto.CheckoutTransactionResponse;
 import com.tpv.backend.dto.TransactionResponse;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Transaction;
@@ -58,17 +57,6 @@ public class TransactionService {
                 .failureReason(tx.getFailureReason())
                 .externalReference(tx.getExternalReference())
                 .createdAt(tx.getCreatedAt())
-                .build();
-    }
-
-    public CheckoutTransactionResponse toCheckoutResponse(Transaction tx) {
-        return CheckoutTransactionResponse.builder()
-                .merchantFiscalName(tx.getMerchant().getFiscalName())
-                .amount(tx.getAmount())
-                .currency(tx.getCurrency())
-                .status(tx.getStatus().toString())
-                .callbackUrl(tx.getCallbackUrl())
-                .externalReference(tx.getExternalReference())
                 .build();
     }
 
