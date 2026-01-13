@@ -10,6 +10,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Petición para iniciar un nuevo pago desde el comercio externo")
 public class PaymentInitRequest {
     @NotNull
     @Min(0)
