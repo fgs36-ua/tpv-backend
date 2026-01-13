@@ -2,13 +2,18 @@ package com.tpv.backend.controller;
 
 import com.tpv.backend.dto.MerchantResponse;
 import com.tpv.backend.dto.MerchantUpdateRequest;
+import com.tpv.backend.dto.MerchantsChartResponse;
 import com.tpv.backend.dto.TechnicianRequest;
+import com.tpv.backend.dto.TicketsChartResponse;
 import com.tpv.backend.entity.Merchant;
 import com.tpv.backend.entity.Technician;
 import com.tpv.backend.service.AdminService;
+import com.tpv.backend.service.AdminStatsService;
+import com.tpv.backend.service.AdminStatsService.StatsPeriod;
 import com.tpv.backend.service.MerchantService;
 import com.tpv.backend.service.TechnicianService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
@@ -32,6 +37,8 @@ public class AdminController {
     private TechnicianService technicianService;
     @Autowired
     private AdminService adminService;
+    @Autowired
+    private AdminStatsService adminStatsService;
 
     @GetMapping("/merchants")
     @Operation(summary = "Listar Comercios", description = "Ver todas las empresas paginadas.")
@@ -87,5 +94,31 @@ public class AdminController {
     @Operation(summary = "Métricas Globales", description = "Datos resumen para el Webmaster.")
     public ResponseEntity<Map<String, Object>> getGlobalDashboard() {
         return ResponseEntity.ok(adminService.getGlobalDashboardStats());
+    }
+
+    @GetMapping("/stats/merchants")
+    @Operation(
+        summary = "Estadísticas de nuevos comercios",
+        description = "Obtiene nuevos comercios registrados por día para gráfica. " +
+                      "Períodos: WEEK (7 días), MONTH (30 días), YEAR (365 días), ALL"
+    )
+    public ResponseEntity<MerchantsChartResponse> getMerchantsChartStats(
+            @Parameter(description = "Período de tiempo: WEEK, MONTH, YEAR, ALL")
+            @RequestParam(defaultValue = "MONTH") StatsPeriod period) {
+
+        return ResponseEntity.ok(adminStatsService.getMerchantsChartStats(period));
+    }
+
+    @GetMapping("/stats/tickets")
+    @Operation(
+        summary = "Estadísticas de tickets",
+        description = "Obtiene tickets abiertos y cerrados por día para gráfica. " +
+                      "Períodos: WEEK (7 días), MONTH (30 días), YEAR (365 días), ALL"
+    )
+    public ResponseEntity<TicketsChartResponse> getTicketsChartStats(
+            @Parameter(description = "Período de tiempo: WEEK, MONTH, YEAR, ALL")
+            @RequestParam(defaultValue = "MONTH") StatsPeriod period) {
+
+        return ResponseEntity.ok(adminStatsService.getTicketsChartStats(period));
     }
 }
