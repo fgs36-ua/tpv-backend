@@ -69,4 +69,42 @@ public class EmailComposer {
 
         return new EmailMessage(subject, body);
     }
+
+    // Nuevo ticket asignado al técnico
+    public EmailMessage buildNewTicketAssigned(String technicianName, String merchantName, String ticketSubject, Long ticketId) {
+        String subject = "Nuevo ticket asignado: #" + ticketId + " - " + ticketSubject;
+        String body = """
+                Hola %s,
+                
+                Se te ha asignado un nuevo ticket de soporte:
+                ----------------------------------------
+                Ticket: #%d
+                Comercio: %s
+                Asunto: %s
+                ----------------------------------------
+                
+                Accede al panel de soporte para revisarlo.
+                """.formatted(technicianName, ticketId, merchantName, ticketSubject);
+
+        return new EmailMessage(subject, body);
+    }
+
+    // Ticket delegado a otro técnico
+    public EmailMessage buildTicketDelegated(String technicianName, String fromTechnicianName, String merchantName, String ticketSubject, Long ticketId) {
+        String subject = "Ticket delegado: #" + ticketId + " - " + ticketSubject;
+        String body = """
+                Hola %s,
+                
+                %s te ha delegado un ticket de soporte:
+                ----------------------------------------
+                Ticket: #%d
+                Comercio: %s
+                Asunto: %s
+                ----------------------------------------
+                
+                Accede al panel de soporte para revisarlo.
+                """.formatted(technicianName, fromTechnicianName, ticketId, merchantName, ticketSubject);
+
+        return new EmailMessage(subject, body);
+    }
 }
