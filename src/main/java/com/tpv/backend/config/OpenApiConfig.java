@@ -18,6 +18,8 @@ import org.springframework.context.annotation.Configuration;
                 title = "API TPV Virtual - Grupo 19",
                 version = "1.0.0",
                 description = """
+                        **Frontend:** [https://tpv-frontend.vercel.app](https://tpv-frontend.vercel.app)
+                        
                         **Equipo de Desarrollo (Grupo 19):**
                         * Fabián Godoy Silvestre
                         * Saúl Conejo Mínguez
