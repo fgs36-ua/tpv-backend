@@ -9,6 +9,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Petición para crear un nuevo ticket de soporte")
 public class TicketRequest {
     @NotNull
     @Schema(description = "ID del comercio que abre el ticket", example = "1")

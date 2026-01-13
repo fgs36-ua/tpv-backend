@@ -7,6 +7,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Estado actual de una transacción de pago")
 public class PaymentStatusResponse {
     @Schema(description = "Estado actual de la transacción", example = "COMPLETED")
     private String status;

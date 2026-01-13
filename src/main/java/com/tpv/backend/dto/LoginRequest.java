@@ -7,6 +7,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Petición de inicio de sesión")
 public class LoginRequest {
     @Schema(description = "Email del comercio o técnico", example = "tienda@gmail.com")
     private String email;

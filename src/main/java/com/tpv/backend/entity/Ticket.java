@@ -1,6 +1,7 @@
 package com.tpv.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -11,35 +12,43 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "tickets")
+@Schema(description = "Ticket de soporte técnico")
 public class Ticket {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Schema(description = "ID del ticket", example = "1")
     private Long id;
 
     @ManyToOne
     @JoinColumn(name = "merchant_id", nullable = false)
     @JsonIgnoreProperties({"apiKeySecret", "passwordHash", "plan"})
+    @Schema(description = "Comercio que creó el ticket")
     private Merchant merchant;
 
-    // Puede ser NULL al principio hasta que se asigne un técnico
     @ManyToOne
     @JoinColumn(name = "technician_id")
+    @Schema(description = "Técnico asignado al ticket (puede ser null)")
     private Technician technician;
 
     @Column(nullable = false)
+    @Schema(description = "Asunto del ticket", example = "Error al procesar pago")
     private String subject;
 
+    @Schema(description = "Descripción detallada del problema")
     private String description;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
+    @Schema(description = "Estado actual del ticket", example = "OPEN")
     private TicketStatus status = TicketStatus.OPEN;
 
     @Column(name = "created_at")
+    @Schema(description = "Fecha de creación del ticket")
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
+    @Schema(description = "Fecha de última actualización")
     private LocalDateTime updatedAt;
 
     @PrePersist

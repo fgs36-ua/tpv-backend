@@ -9,6 +9,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Petición de registro de un nuevo comercio")
 public class MerchantRegisterRequest {
 
     @NotBlank

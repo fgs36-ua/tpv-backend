@@ -1,5 +1,6 @@
 package com.tpv.backend.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -8,15 +9,17 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Petición para enviar un mensaje en un ticket de soporte")
 public class MessageRequest {
     @NotNull
-    private Long ticketId; // A qué chat va el mensaje
+    @Schema(description = "ID del ticket al que enviar el mensaje", example = "1")
+    private Long ticketId;
 
     @NotBlank
-    private String content; // El texto del mensaje
+    @Schema(description = "Contenido del mensaje", example = "Gracias por la ayuda")
+    private String content;
 
-    // En el futuro esto lo cogeremos del usuario logueado,
-    // pero por ahora lo simulamos:
     @NotNull
-    private String senderType; // "MERCHANT" o "TECHNICIAN"
+    @Schema(description = "Tipo de remitente del mensaje", example = "MERCHANT", allowableValues = {"MERCHANT", "TECHNICIAN"})
+    private String senderType;
 }
