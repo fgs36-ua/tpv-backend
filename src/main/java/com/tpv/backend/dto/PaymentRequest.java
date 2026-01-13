@@ -1,5 +1,6 @@
 package com.tpv.backend.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import jakarta.validation.constraints.NotNull;
 
@@ -7,10 +8,13 @@ import jakarta.validation.constraints.NotNull;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Petición de pago desde el checkout")
 public class PaymentRequest {
     @NotNull
-    private String token;       // El token de la transacción creada previamente
+    @Schema(description = "Token de la transacción creada previamente", example = "a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+    private String token;
 
     @NotNull
-    private String cardNumber;  // El número de tarjeta
+    @Schema(description = "Número de tarjeta del cliente", example = "4111111111111111")
+    private String cardNumber;
 }
