@@ -10,6 +10,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.annotations.security.SecuritySchemes;
 import io.swagger.v3.oas.annotations.servers.Server;
+import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
@@ -27,25 +29,19 @@ import org.springframework.context.annotation.Configuration;
                         * Wesley Fabián Murillo Castro
                         
                         **Servicios principales:**
-                        * **Gestión de Comercios:** Registro, autenticación y gestión de API Keys.
                         * **Pasarela de Pagos:** Integración 'Server-to-Server' para procesar cobros.
-                        * **Sistema de Soporte:** Gestión de tickets e incidencias técnicas.
-                        * **Dashboard:** Consulta de transacciones y devoluciones.
+                        * **Devoluciones:** Reembolsos totales o parciales vía API.
                         
-                        ### 1. Registro y Activación
-                        1.  Usa el endpoint `POST /api/auth/register` para crear tu cuenta de comercio.
+                        ### 1. Registro y Obtención de API Key
+                        1.  Accede al frontend y regístrate como comercio.
                         2.  **Espera la validación:** Un administrador debe activar tu cuenta manualmente.
                         3.  Recibirás un email de confirmación cuando tu cuenta esté activa.
-                        
-                        ### 2. Login y Obtención de API Key
-                        1.  Haz login en `POST /api/auth/login`. Recibirás un **Token JWT**.
-                        2.  Usa el botón **Authorize**, introduce el token en `bearerAuth` y pulsa *Authorize*.
-                        3.  Genera tu clave secreta en `PUT /api/v1/merchants/regenerate-keys`.
-                        4.  **Guarda esta API Key (`sk_...`)**: La necesitarás en la cabecera `X-API-KEY` para todas las operaciones de pago.
+                        4.  Inicia sesión en el frontend y ve a **Ajustes > Credenciales API** para generar tu API Key (`sk_...`).
+                        5.  **Guarda esta API Key**: La necesitarás en la cabecera `X-API-KEY` para todas las operaciones de pago.
                         
                         ---
                         
-                        ### 3. Flujo de Pagos
+                        ### 2. Flujo de Pagos
                         El proceso de pago sigue el siguiente flujo:
                         
                         ![Diagrama de Secuencia](/diagrama.png)
@@ -64,7 +60,7 @@ import org.springframework.context.annotation.Configuration;
                         * Tu servidor debe capturar ese token y llamar a `GET /api/v1/payments/verify/{token}` usando tu API Key.
                         * Solo si el estado es `COMPLETED` debes dar el pedido por pagado.
                         
-                        ### 4. Devoluciones
+                        ### 3. Devoluciones
                         * Usa `POST /api/v1/refunds/external` con el `token` de la transacción original para realizar reembolsos totales o parciales.
                         """,
 
@@ -79,18 +75,10 @@ import org.springframework.context.annotation.Configuration;
                 @Server(url = "http://localhost:8080", description = "Servidor Local de Desarrollo")
         },
         security = {
-                @SecurityRequirement(name = "bearerAuth"),
                 @SecurityRequirement(name = "apiKeyAuth")
         }
 )
 @SecuritySchemes({
-        @SecurityScheme(
-                name = "bearerAuth",
-                type = SecuritySchemeType.HTTP,
-                scheme = "bearer",
-                bearerFormat = "JWT",
-                description = "Autenticación JWT para el Dashboard (Comercios y Técnicos)."
-        ),
         @SecurityScheme(
                 name = "apiKeyAuth",
                 type = SecuritySchemeType.APIKEY,
@@ -100,4 +88,12 @@ import org.springframework.context.annotation.Configuration;
         )
 })
 public class OpenApiConfig {
+
+    @Bean
+    public GroupedOpenApi serverToServerApi() {
+        return GroupedOpenApi.builder()
+                .group("server-to-server")
+                .pathsToMatch("/api/v1/payments/**", "/api/v1/refunds/external")
+                .build();
+    }
 }
