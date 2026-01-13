@@ -9,6 +9,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Petición para actualizar datos del comercio")
 public class MerchantUpdateRequest {
 
     @NotBlank

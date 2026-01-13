@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Schema(description = "Petición de reembolso desde comercio externo vía API")
 public class ExternalRefundRequest {
 
     @NotBlank
