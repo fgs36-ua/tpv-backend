@@ -67,6 +67,10 @@ public class MerchantService {
         return merchantRepository.findAll(pageable);
     }
 
+    public Page<Merchant> searchMerchants(String search, Pageable pageable) {
+        return merchantRepository.searchByText(search, pageable);
+    }
+
     public Merchant updateMerchantStatus(Integer id, String statusStr) {
         Merchant merchant = merchantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Comercio no encontrado"));
