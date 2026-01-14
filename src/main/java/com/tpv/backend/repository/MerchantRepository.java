@@ -1,6 +1,8 @@
 package com.tpv.backend.repository;
 
 import com.tpv.backend.entity.Merchant;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -22,4 +24,10 @@ public interface MerchantRepository extends JpaRepository<Merchant, Integer> {
            "GROUP BY CAST(m.createdAt AS LocalDate) " +
            "ORDER BY fecha ASC")
     List<Object[]> countDailyRegistrations(@Param("startDate") LocalDateTime startDate);
+
+    // Búsqueda por nombre fiscal o email
+    @Query("SELECT m FROM Merchant m WHERE " +
+           "LOWER(m.fiscalName) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
+           "LOWER(m.contactEmail) LIKE LOWER(CONCAT('%', :search, '%'))")
+    Page<Merchant> searchByText(@Param("search") String search, Pageable pageable);
 }
