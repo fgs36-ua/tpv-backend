@@ -36,7 +36,7 @@ import org.springframework.context.annotation.Configuration;
                         1.  Accede al frontend y regístrate como comercio.
                         2.  **Espera la validación:** Un administrador debe activar tu cuenta manualmente.
                         3.  Recibirás un email de confirmación cuando tu cuenta esté activa.
-                        4.  Inicia sesión en el frontend y ve a **Ajustes > Credenciales API** para generar tu API Key (`sk_...`).
+                        4.  Inicia sesión en el frontend y ve a **Configuración > Credenciales API** para generar tu API Key (`sk_...`).
                         5.  **Guarda esta API Key**: La necesitarás en la cabecera `X-API-KEY` para todas las operaciones de pago.
                         
                         ---
