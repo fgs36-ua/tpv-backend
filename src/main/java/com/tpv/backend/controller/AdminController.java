@@ -41,11 +41,15 @@ public class AdminController {
     private AdminStatsService adminStatsService;
 
     @GetMapping("/merchants")
-    @Operation(summary = "Listar Comercios", description = "Ver todas las empresas paginadas.")
+    @Operation(summary = "Listar Comercios", description = "Ver todas las empresas paginadas. Permite búsqueda por nombre fiscal o email.")
     public ResponseEntity<Page<MerchantResponse>> getAllMerchants(
+            @Parameter(description = "Texto para buscar por nombre fiscal o email")
+            @RequestParam(required = false) String search,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
 
-        Page<Merchant> page = merchantService.getAllMerchants(pageable);
+        Page<Merchant> page = (search != null && !search.isBlank())
+                ? merchantService.searchMerchants(search.trim(), pageable)
+                : merchantService.getAllMerchants(pageable);
 
         return ResponseEntity.ok(page.map(MerchantResponse::fromEntity));
     }
