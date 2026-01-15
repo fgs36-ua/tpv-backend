@@ -51,6 +51,11 @@ public final class AppConstants {
         public static final String TICKET_ACCESS_DENIED = "No tienes permiso para ver o gestionar este ticket.";
         public static final String TICKET_DELEGATION_ERROR = "No puedes delegar un ticket que no es tuyo.";
 
+        // Valoraciones
+        public static final String RATING_TICKET_NOT_CLOSED = "Solo se pueden valorar tickets cerrados (CLOSED).";
+        public static final String RATING_NO_TECHNICIAN = "No se puede valorar un ticket sin técnico asignado.";
+        public static final String RATING_ALREADY_EXISTS = "Este ticket ya ha sido valorado.";
+
         // Pagos
         public static final String MERCHANT_NOT_ACTIVE = "El comercio no está activo.";
         public static final String API_KEY_INVALID = "API Key inválida o comercio no encontrado";
