@@ -60,7 +60,10 @@ public class ChatService {
             messageBuilder.senderType(TicketMessage.SenderType.MERCHANT);
         }
 
-        return messageRepository.save(messageBuilder.build());
+        TicketMessage savedMessage = messageRepository.save(messageBuilder.build());
+        ticket.setUpdatedAt(java.time.LocalDateTime.now()); // Forzar cambio para que JPA haga UPDATE
+        ticketRepository.save(ticket);
+        return savedMessage;
     }
 
     // Leer historial
