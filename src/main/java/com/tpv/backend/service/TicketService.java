@@ -143,6 +143,11 @@ public class TicketService {
             throw new RuntimeException(AppConstants.ErrorMessages.TICKET_ACCESS_DENIED);
         }
 
+        // No permitir cambiar estado de tickets cerrados
+        if (ticket.getStatus() == Ticket.TicketStatus.CLOSED) {
+            throw new RuntimeException(AppConstants.ErrorMessages.TICKET_CLOSED_NO_REOPEN);
+        }
+
         // Cambiar estado
         try {
             Ticket.TicketStatus status = Ticket.TicketStatus.valueOf(newStatusStr.toUpperCase());

@@ -32,6 +32,11 @@ public class ChatService {
         Ticket ticket = ticketRepository.findById(request.getTicketId())
                 .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TICKET_NOT_FOUND));
 
+        // No permitir mensajes en tickets cerrados
+        if (ticket.getStatus() == Ticket.TicketStatus.CLOSED) {
+            throw new RuntimeException(AppConstants.ErrorMessages.TICKET_CLOSED_NO_MESSAGES);
+        }
+
         String emailLogueado = SecurityContextHolder.getContext().getAuthentication().getName();
 
         TicketMessage.TicketMessageBuilder messageBuilder = TicketMessage.builder()
