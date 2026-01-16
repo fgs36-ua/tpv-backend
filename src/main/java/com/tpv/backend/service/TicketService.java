@@ -98,6 +98,11 @@ public class TicketService {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new RuntimeException(AppConstants.ErrorMessages.TICKET_NOT_FOUND));
 
+        // No se puede delegar un ticket cerrado
+        if (ticket.getStatus() == Ticket.TicketStatus.CLOSED) {
+            throw new RuntimeException(AppConstants.ErrorMessages.TICKET_CLOSED_NO_DELEGATE);
+        }
+
         // Solo el técnico asignado puede delegar
         Technician currentTech = ticket.getTechnician();
         boolean esElAsignado = currentTech != null && currentTech.getEmail().equals(emailLogueado);

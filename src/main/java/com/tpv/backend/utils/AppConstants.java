@@ -50,6 +50,7 @@ public final class AppConstants {
         public static final String TICKET_NOT_FOUND = "Ticket no encontrado";
         public static final String TICKET_ACCESS_DENIED = "No tienes permiso para ver o gestionar este ticket.";
         public static final String TICKET_DELEGATION_ERROR = "No puedes delegar un ticket que no es tuyo.";
+        public static final String TICKET_CLOSED_NO_DELEGATE = "No se puede delegar un ticket cerrado.";
         public static final String TICKET_CLOSED_NO_MESSAGES = "No se pueden enviar mensajes a un ticket cerrado.";
         public static final String TICKET_CLOSED_NO_REOPEN = "No se puede cambiar el estado de un ticket cerrado.";
 
